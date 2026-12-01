@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ניהול תגובות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300..900&family=Heebo:wght@300..800&family=Fraunces:ital,opsz,wght@1,9..144,300..700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2EFE8;--fg:#15171C;--dim:#5A5E66;--card:#FBF9F4;--card2:#ECE8DF;--line:rgba(21,23,28,.13);--acc:#17744B;--warn:#962A1D;
+  --serif:'Frank Ruhl Libre',serif;--sans:'Heebo',system-ui,sans-serif;--num:'Fraunces',Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16.5px;line-height:1.65}
+:focus-visible{outline:2.5px solid var(--acc);outline-offset:3px;border-radius:8px}
+.wrap{max-width:860px;margin:0 auto;padding:56px 18px 80px}
+.kicker{font:600 14px var(--sans);letter-spacing:.04em;color:var(--dim);margin-bottom:14px}
+.kicker i{font-family:var(--num);font-size:22px;color:var(--acc);margin-inline-end:8px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.3rem,5vw,3.6rem);line-height:1.08;margin:0 0 10px}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--dim);margin:0 0 30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px}
+.input{width:100%;border:1px solid color-mix(in srgb,var(--fg) 26%,transparent);background:var(--bg);border-radius:14px;padding:13px 16px;font:500 16.5px var(--sans);color:var(--fg);direction:ltr;text-align:left}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,var(--fg) 26%,transparent);background:transparent;border-radius:999px;padding:10px 18px;font:600 15px var(--sans);color:var(--fg);cursor:pointer}
+.btn.solid{background:var(--acc);color:#fff;border-color:transparent}
+.btn.warn{color:var(--warn)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.msg{min-height:24px;margin-top:12px;font-size:15px;font-weight:600;color:var(--acc)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.tabs{display:inline-flex;background:var(--card2);border-radius:999px;padding:5px;gap:4px}
+.tabs button{border:0;background:transparent;border-radius:999px;padding:8px 16px;font:600 15px var(--sans);color:var(--dim);cursor:pointer}
+.tabs button.on{background:var(--fg);color:var(--bg)}
+.tabs b{font-family:var(--num);font-style:italic;font-weight:500;margin-inline-start:6px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 22px;margin-bottom:12px}
+.item.pending{border-inline-start:4px solid #A65F0F}
+.item .who{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim)}
+.item .who b{color:var(--fg)}
+.item p{margin:8px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16.5px}
+.empty{font-family:var(--serif);font-size:1.4rem;color:var(--dim);padding:24px 0}
+.small{font-size:14px;color:var(--dim)}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker"><i>*</i>לספר לילד על האוטיזם · ניהול</div>
+  <h1>התגובות <em>שמחכות לך</em></h1>
+  <p class="lead">רק תגובה שאישרת מופיעה בדף. הדף הזה פרטי, ורק את יכולה לנהל בו.</p>
+
+  <div id="login" class="card" hidden>
+    <label for="email" style="display:block;font-weight:600;margin-bottom:8px">המייל שלך</label>
+    <input class="input" id="email" type="email" autocomplete="email" inputmode="email">
+    <div class="row"><button class="btn solid" id="send">שליחת קישור כניסה למייל</button></div>
+    <div class="msg" id="lmsg" aria-live="polite"></div>
+    <p class="small">ייכנס אלייך מייל עם קישור. לחיצה עליו מחזירה לכאן, מחוברת.</p>
+  </div>
+
+  <div id="app" hidden>
+    <div class="bar">
+      <div class="tabs" role="tablist">
+        <button class="on" data-v="pending">ממתינות<b id="nP">0</b></button>
+        <button data-v="approved">מאושרות<b id="nA">0</b></button>
+      </div>
+      <div class="row" style="margin:0"><a class="btn" href="./" target="_blank" rel="noopener">לדף המדריך</a><button class="btn" id="out">יציאה</button></div>
+    </div>
+    <div id="list" aria-live="polite"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(() => {
+  const sb = supabase.createClient('https://zyoqjswejggmyipkfusd.supabase.co', 'sb_publishable_VSbpcZRePxcD1GaFgl7WMg_pYxvZBQ3');
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = d => new Date(d).toLocaleString('he-IL', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  let rows = [], view = 'pending';
+
+  async function boot(){
+    const { data: { session } } = await sb.auth.getSession();
+    $('#login').hidden = !!session; $('#app').hidden = !session;
+    if (session) load();
+  }
+  sb.auth.onAuthStateChange(() => boot());
+
+  $('#send').onclick = async () => {
+    const email = $('#email').value.trim(); if (!email) return;
+    $('#send').disabled = true; $('#lmsg').textContent = 'שולחים…';
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0] } });
+    $('#lmsg').textContent = error ? 'השליחה לא הצליחה: ' + error.message : 'נשלח! בדקי את תיבת המייל (גם בקידומי מכירות או ספאם).';
+    $('#send').disabled = false;
+  };
+  $('#out').onclick = () => sb.auth.signOut();
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+
+  async function load(){
+    const { data, error } = await sb.from('comments').select('*').order('created_at', { ascending: false });
+    if (error) { $('#list').innerHTML = '<p class="empty">שגיאה בטעינה: ' + esc(error.message) + '</p>'; return; }
+    rows = data; render();
+  }
+  function render(){
+    const P = rows.filter(r => !r.approved), A = rows.filter(r => r.approved);
+    $('#nP').textContent = P.length; $('#nA').textContent = A.length;
+    const show = view === 'pending' ? P : A;
+    if (!show.length) { $('#list').innerHTML = `<p class="empty">${view === 'pending' ? 'אין תגובות שממתינות לאישור.' : 'עוד לא אישרת תגובות.'}</p>`; return; }
+    $('#list').innerHTML = show.map(r => `<div class="item ${r.approved ? '' : 'pending'}">
+      <div class="who"><b>${esc(r.name || 'אנונימי')}</b><span>${fmt(r.created_at)}</span></div>
+      <p>${esc(r.body)}</p>
+      <div class="row">${r.approved
+        ? `<button class="btn" data-a="hide" data-id="${r.id}">הסתרה מהדף</button>`
+        : `<button class="btn solid" data-a="ok" data-id="${r.id}">אישור ופרסום</button>`}
+        <button class="btn warn" data-a="del" data-id="${r.id}">מחיקה</button></div></div>`).join('');
+    document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a, +b.dataset.id, b));
+  }
+  async function act(a, id, b){
+    if (a === 'del' && !confirm('למחוק את התגובה לצמיתות? אי אפשר לשחזר.')) return;
+    b.disabled = true;
+    const q = sb.from('comments');
+    const { error } = a === 'del' ? await q.delete().eq('id', id) : await q.update({ approved: a === 'ok' }).eq('id', id);
+    if (error) { alert('הפעולה לא הצליחה: ' + error.message); b.disabled = false; return; }
+    load();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
