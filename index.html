@@ -8,383 +8,401 @@
 <meta name="author" content="הודיה זיו ברגר">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300..900&family=Heebo:wght@300..800&family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Rubik:wght@300..700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#F2EFE8; --ink:#0E1116; --camel:#C4B6A2;
-  --bg:#F2EFE8; --fg:#15171C; --dim:#5A5E66; --card:#FBF9F4; --card2:#ECE8DF; --line:rgba(21,23,28,.13);
-  --acc:#B0532E; --acc2:#17744B; --onacc:#fff;
-  --serif:'Frank Ruhl Libre', 'Times New Roman', serif;
-  --sans:'Heebo', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
-  --num:'Fraunces', Georgia, serif;
-  --r:22px;
+  --bg:#EAF4FB; --fg:#1F3247; --dim:#56677A; --card:#FFFFFF; --card2:#F1F6FA; --line:rgba(31,50,71,.12);
+  --acc:#2B7BB0; --onacc:#fff;
+  --head:'Fredoka', 'Rubik', system-ui, sans-serif;
+  --sans:'Rubik', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --r:28px;
+  --shadow:0 1px 2px rgba(31,50,71,.04), 0 10px 30px -12px rgba(31,50,71,.14);
   --ease:cubic-bezier(.22,.7,.18,1);
+  --p1:#8EC5E6; --p2:#F2A7BC; --p3:#9AD8BE; --p4:#BBAEF0; --p5:#F5CF7E;
 }
-body[data-theme="paper"]{--bg:#F2EFE8;--fg:#15171C;--dim:#5A5E66;--card:#FBF9F4;--card2:#ECE8DF;--line:rgba(21,23,28,.13)}
-body[data-theme="ink"]{--bg:#0E1116;--fg:#E9E6DF;--dim:#A2A6AD;--card:#161A21;--card2:#1D222B;--line:rgba(233,230,223,.13)}
-body[data-theme="camel"]{--bg:#C4B6A2;--fg:#1E1B17;--dim:#4A4237;--card:#D6CBBB;--card2:#CBBFAE;--line:rgba(30,27,23,.17)}
+body[data-theme="sky"]{--bg:#E8F3FB;--fg:#1F3247;--dim:#53667A;--card2:#EEF5FB;--line:rgba(31,50,71,.12)}
+body[data-theme="lavender"]{--bg:#F0EDFB;--fg:#2A2745;--dim:#5E5A7A;--card2:#F4F2FC;--line:rgba(42,39,69,.12)}
+body[data-theme="blush"]{--bg:#FCEEF0;--fg:#3A2730;--dim:#6E5560;--card2:#FCF3F5;--line:rgba(58,39,48,.12)}
+body[data-theme="mint"]{--bg:#E8F6F0;--fg:#1D3A32;--dim:#4F6B62;--card2:#EFF8F4;--line:rgba(29,58,50,.12)}
+body[data-theme="butter"]{--bg:#FBF4E2;--fg:#3A311F;--dim:#6E634C;--card2:#FCF7EA;--line:rgba(58,49,31,.13)}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.7;
-  transition:background-color 1.1s var(--ease), color .9s var(--ease);overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.75;
+  transition:background-color 1.1s var(--ease), color .9s var(--ease);overflow-x:hidden;font-weight:400}
 ::selection{background:var(--acc);color:var(--onacc)}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
-:focus-visible{outline:2.5px solid var(--acc);outline-offset:3px;border-radius:8px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:10px}
 
-/* ---------- world canvas & labels ---------- */
+/* world */
 #world{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
 #labels{position:fixed;inset:0;z-index:1;pointer-events:none}
-.wl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:500 14px/1.2 var(--sans);color:var(--dim);
-  white-space:nowrap;opacity:0;transition:opacity .9s var(--ease), color .4s;letter-spacing:.01em}
+.wl{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:500 14.5px/1.2 var(--head);color:var(--dim);
+  white-space:nowrap;opacity:0;transition:opacity .9s var(--ease), color .4s, background .4s;background:color-mix(in srgb,var(--bg) 85%,transparent);padding:3px 11px;border-radius:99px}
 .wl.show{opacity:1}
-.wl:not(.btn){background:color-mix(in srgb,var(--bg) 85%,transparent);padding:2px 8px;border-radius:99px}
-.wl.hot{color:var(--acc);font-weight:700}
-button.wl{pointer-events:auto;cursor:pointer;background:none;border:0;padding:2px 6px;font-family:inherit}
-.wl.btn{pointer-events:auto;cursor:pointer;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--fg)}
-.wl.btn.hot{background:var(--acc);color:var(--onacc);border-color:transparent}
-.wl.num{font-family:var(--num);font-style:italic;font-size:22px;color:var(--fg)}
-.wl.num.hot{color:var(--acc)}
+.wl.hot{color:var(--acc);font-weight:600}
+button.wl{pointer-events:auto;cursor:pointer;border:0;font-family:var(--head)}
+.wl.btn{background:#fff;box-shadow:var(--shadow);color:var(--fg)}
+.wl.btn.hot{background:var(--acc);color:var(--onacc)}
+.wl.num{font-size:19px;font-weight:600}
 
-/* ---------- top bar ---------- */
+/* topbar */
 .topbar{position:fixed;top:0;inset-inline:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:18px;
   padding:14px clamp(16px,3vw,36px);pointer-events:none}
-.topbar > *{pointer-events:auto}
 .topbar::before{content:"";position:absolute;inset:0 0 -24px;background:linear-gradient(var(--bg) 55%,transparent);z-index:-1;pointer-events:none;transition:background 1.1s}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 15px var(--sans);background:color-mix(in srgb,var(--bg) 82%,transparent);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:8px 16px}
-.brand i{width:9px;height:9px;border-radius:50%;background:var(--acc);transition:background .8s}
-.chapters{display:flex;gap:4px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border:1px solid var(--line);border-radius:999px;padding:5px}
-.chapters a{text-decoration:none;font:500 14px var(--sans);padding:6px 13px;border-radius:999px;color:var(--dim);transition:all .4s var(--ease);white-space:nowrap}
-.chapters a b{font-family:var(--num);font-style:italic;font-weight:500;margin-inline-end:5px}
+.topbar > *{pointer-events:auto}
+.pill{background:rgba(255,255,255,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 16px var(--head);padding:9px 18px}
+.brand svg{width:26px;height:14px}
+.chapters{display:flex;gap:3px;padding:5px}
+.chapters a{text-decoration:none;font:500 14.5px var(--head);padding:6px 13px;border-radius:999px;color:var(--dim);transition:all .4s var(--ease);white-space:nowrap}
+.chapters a b{font-weight:600;margin-inline-end:5px;color:var(--acc)}
 .chapters a:hover{color:var(--fg)}
-.chapters a.on{background:var(--fg);color:var(--bg)}
-.byline{font:500 13.5px var(--sans);color:var(--dim);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:8px 16px;text-decoration:none}
+.chapters a.on{background:var(--acc);color:var(--onacc)}
+.chapters a.on b{color:var(--onacc)}
+.byline{font:500 14px var(--head);color:var(--dim);padding:9px 18px;text-decoration:none}
 .byline strong{color:var(--fg);font-weight:600}
-.progress{position:fixed;top:0;inset-inline-start:0;height:3px;background:var(--acc);z-index:60;width:0;transition:background .8s}
+.progress{position:fixed;top:0;inset-inline-start:0;height:4px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,var(--p2),var(--p5),var(--p3),var(--p1),var(--p4));z-index:60;width:0}
 
-/* ---------- scenes ---------- */
+/* scenes */
 main{position:relative;z-index:2}
 .scene{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:120px clamp(18px,6vw,96px) 90px}
-.scene.split .col{width:min(580px,46vw)}
+.scene.split .col{width:min(590px,47vw)}
 .scene.wide .col{width:100%;max-width:1180px;margin-inline:auto}
-.kicker{display:flex;align-items:baseline;gap:10px;font:600 14.5px var(--sans);letter-spacing:.04em;color:var(--dim);margin-bottom:22px}
-.kicker .n{font-family:var(--num);font-style:italic;font-weight:400;font-size:26px;color:var(--acc);letter-spacing:0;transition:color .8s}
-.kicker .rule{flex:0 0 38px;height:1px;background:var(--line);align-self:center}
-h1,h2{font-family:var(--serif);font-weight:380;line-height:1.08;letter-spacing:-.012em;margin:0 0 22px;text-wrap:balance}
-h1{font-size:clamp(2.7rem,6vw,5.9rem)}
-h2{font-size:clamp(2.2rem,4.4vw,4.3rem)}
+.kicker{display:flex;align-items:center;gap:10px;font:500 15px var(--head);color:var(--dim);margin-bottom:20px}
+.kicker .n{display:inline-grid;place-items:center;min-width:38px;height:38px;padding:0 10px;border-radius:99px;background:#fff;box-shadow:var(--shadow);font:600 16px var(--head);color:var(--acc);transition:color .8s}
+h1,h2{font-family:var(--head);font-weight:500;line-height:1.12;letter-spacing:-.005em;margin:0 0 22px;text-wrap:balance}
+h1{font-size:clamp(2.7rem,5.6vw,5.2rem)}
+h2{font-size:clamp(2.1rem,4vw,3.8rem)}
 h1 em,h2 em{font-style:normal;color:var(--acc);transition:color .8s}
-.w{display:inline-block;opacity:0;transform:translateY(.32em);font-weight:850}
-.seen .w{animation:settle 1.6s var(--ease) forwards;animation-delay:calc(var(--k) * 90ms)}
-@keyframes settle{0%{opacity:0;transform:translateY(.32em);font-weight:850}45%{opacity:1}100%{opacity:1;transform:none;font-weight:380}}
-.lead{font-size:clamp(1.08rem,1.35vw,1.28rem);color:var(--dim);max-width:34em;margin:0 0 30px;line-height:1.75}
-.fade{opacity:0;transform:translateY(14px);transition:opacity 1s var(--ease) .5s, transform 1s var(--ease) .5s}
+.w{display:inline-block;opacity:0;transform:translateY(.3em);font-weight:700}
+.seen .w{animation:settle 1.5s var(--ease) forwards;animation-delay:calc(var(--k) * 85ms)}
+@keyframes settle{0%{opacity:0;transform:translateY(.3em);font-weight:700}45%{opacity:1}100%{opacity:1;transform:none;font-weight:500}}
+.lead{font-size:clamp(1.08rem,1.35vw,1.25rem);color:var(--dim);max-width:34em;margin:0 0 30px;line-height:1.75}
+.fade{opacity:0;transform:translateY(14px);transition:opacity 1s var(--ease) .45s, transform 1s var(--ease) .45s}
 .seen .fade{opacity:1;transform:none}
-.seen .fade.d2{transition-delay:.75s}.seen .fade.d3{transition-delay:1s}
+.seen .fade.d2{transition-delay:.7s}.seen .fade.d3{transition-delay:.95s}
 .small{font-size:14.5px;color:var(--dim);line-height:1.65}
-.cite{font-size:13.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px;margin-top:26px;max-width:40em}
-.cite i{font-style:normal;font-family:var(--num)}
+.cite{font-size:14px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px;margin-top:24px;max-width:42em}
 
-/* buttons */
+/* buttons, chips */
 .btns{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;border:1px solid var(--line);background:transparent;border-radius:999px;
-  padding:14px 24px;font:600 16px var(--sans);transition:transform .35s var(--ease), background .4s, color .4s, border-color .4s}
+.btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;border:1.5px solid color-mix(in srgb,var(--fg) 18%,transparent);background:#fff;border-radius:999px;
+  padding:13px 24px;font:500 16px var(--head);transition:transform .35s var(--ease), background .4s, color .4s, box-shadow .4s;box-shadow:var(--shadow)}
 .btn:hover{transform:translateY(-2px)}
 .btn.solid{background:var(--acc);color:var(--onacc);border-color:transparent}
-.btn.sm{padding:9px 16px;font-size:14.5px}
+.btn.sm{padding:9px 17px;font-size:15px}
 .btn svg{width:18px;height:18px}
-
-/* chips */
-.chips{display:flex;flex-wrap:wrap;gap:10px}
-.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:10px 17px;font:500 15.5px var(--sans);
-  transition:background .35s, color .35s, border-color .35s, transform .3s var(--ease);text-align:start;line-height:1.35}
-.chip:hover{border-color:var(--fg)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{border:1.5px solid color-mix(in srgb,var(--fg) 16%,transparent);background:#fff;border-radius:999px;padding:9px 16px;font:400 15.5px var(--sans);
+  transition:background .3s, color .3s, border-color .3s, transform .3s var(--ease);text-align:start;line-height:1.4}
+.chip:hover{border-color:var(--acc)}
 .chip.on{background:var(--acc);color:var(--onacc);border-color:transparent}
-.chip.fg.on{background:var(--fg);color:var(--bg)}
+.chip .x{margin-inline-start:6px;opacity:.75}
 
 /* cards */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(22px,2.4vw,34px);transition:background 1s, border-color 1s}
-.focus{margin-top:26px;min-height:190px}
-.focus .t{font-family:var(--serif);font-size:clamp(1.5rem,2.1vw,2rem);font-weight:500;line-height:1.2;margin:0 0 12px}
+.card{background:var(--card);border-radius:var(--r);padding:clamp(22px,2.4vw,34px);box-shadow:var(--shadow)}
+.focus{margin-top:24px;min-height:180px}
+.focus .t{font-family:var(--head);font-size:clamp(1.45rem,2vw,1.9rem);font-weight:500;line-height:1.25;margin:0 0 10px}
 .focus p{margin:0 0 14px;font-size:17px}
-.focus .quote{font-size:clamp(1.4rem,2.2vw,2rem);line-height:1.4}
-.focus .note{border-inline-start:3px solid var(--acc);padding-inline-start:16px;color:var(--fg);font-weight:500;margin:0}
-.swap{animation:swapin .6s var(--ease)}
+.focus .quote{font-size:clamp(1.3rem,2vw,1.75rem)}
+.note{background:color-mix(in srgb,var(--acc) 11%,#fff);border-radius:18px;padding:12px 18px;color:var(--fg);font-weight:500;margin:0}
+.swap{animation:swapin .55s var(--ease)}
 @keyframes swapin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.quote{font-family:var(--serif);font-size:clamp(1.5rem,2.5vw,2.3rem);line-height:1.35;font-weight:400;margin:0}
+.quote{font-family:var(--head);font-size:clamp(1.4rem,2.3vw,2.1rem);line-height:1.45;font-weight:400;margin:0}
 
 /* segmented */
-.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px;gap:4px;flex-wrap:wrap}
-.seg button{border:0;background:transparent;border-radius:999px;padding:9px 18px;font:600 15px var(--sans);color:var(--dim);transition:all .35s var(--ease)}
-.seg button.on{background:var(--fg);color:var(--bg)}
-.seg button,.whobar small{unicode-bidi:plaintext}
+.seg{display:inline-flex;background:#fff;border-radius:999px;padding:5px;gap:4px;flex-wrap:wrap;box-shadow:var(--shadow)}
+.seg button{border:0;background:transparent;border-radius:999px;padding:9px 18px;font:500 15px var(--head);color:var(--dim);transition:all .35s var(--ease);unicode-bidi:plaintext}
+.seg button.on{background:var(--acc);color:var(--onacc)}
 
-/* two-col: here & now */
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
-.duo .card h3{margin:0 0 4px;font:600 15px var(--sans);color:var(--dim);letter-spacing:.03em}
-.duo .card .big{font-family:var(--serif);font-size:clamp(1.6rem,2.4vw,2.3rem);margin:0 0 16px;line-height:1.1}
-.thought{display:block;padding:11px 16px;border-radius:16px;background:var(--card2);margin-bottom:9px;font-size:16px}
+/* duo */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.duo h3{margin:0 0 2px;font:500 15px var(--head);color:var(--dim)}
+.duo .big{font-family:var(--head);font-size:clamp(1.6rem,2.4vw,2.2rem);font-weight:500;margin:0 0 16px;line-height:1.15}
+.thought{display:block;padding:11px 18px;border-radius:20px 20px 20px 6px;background:var(--card2);margin-bottom:9px;font-size:16px}
 .duo .now .big{color:var(--acc)}
-.duo .now .thought{background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.duo .now .thought{background:color-mix(in srgb,var(--acc) 14%,#fff)}
 
 /* reasons */
-.reasons{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:12px}
-.reason{padding:26px 22px 24px;min-height:250px;display:flex;flex-direction:column}
-.reason .n{font-family:var(--num);font-style:italic;font-size:46px;line-height:1;color:var(--acc);margin-bottom:28px}
-.reason h3{min-height:2.3em}
-.reason h3{font-family:var(--serif);font-size:1.45rem;font-weight:500;margin:0 0 8px;line-height:1.15}
+.reasons{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:10px}
+.reason{display:flex;flex-direction:column;padding:24px 22px}
+.reason .n{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:600 20px var(--head);color:#fff;margin-bottom:22px}
+.reason h3{font-family:var(--head);font-size:1.35rem;font-weight:500;margin:0 0 8px;line-height:1.2;min-height:2.4em}
 .reason p{margin:0;font-size:15.5px;color:var(--dim);line-height:1.6}
 
 /* age rows */
 .rows{display:flex;flex-direction:column;gap:10px}
-.row{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;text-align:start;border:1px solid var(--line);background:transparent;
-  border-radius:18px;padding:16px 20px;transition:all .4s var(--ease)}
-.row .age{font-family:var(--num);font-size:30px;font-style:italic;color:var(--dim);transition:color .4s;direction:ltr;text-align:right}
-.row strong{display:block;font-size:17.5px;font-weight:600}
+.row{display:grid;grid-template-columns:92px 1fr;gap:16px;align-items:center;text-align:start;border:2px solid transparent;background:#fff;
+  border-radius:22px;padding:16px 20px;transition:all .4s var(--ease);box-shadow:var(--shadow)}
+.row .age{font:600 26px var(--head);color:var(--dim);transition:color .4s;direction:ltr;text-align:right}
+.row strong{display:block;font:500 17.5px var(--head)}
 .row span{font-size:15px;color:var(--dim)}
-.row.on{background:var(--card);border-color:var(--acc)}
+.row.on{border-color:var(--acc)}
 .row.on .age{color:var(--acc)}
 
-/* ---------- studio ---------- */
-.studio-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:28px}
+/* studio */
+.studio-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:26px}
 .studio-head h2{margin:0}
-.privacy{display:flex;gap:10px;align-items:center;font-size:14.5px;color:var(--dim);background:var(--card);border:1px solid var(--line);
-  border-radius:999px;padding:9px 16px}
-.privacy svg{width:18px;height:18px;color:var(--acc2)}
-.studio{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:20px;align-items:start}
+.privacy{display:flex;gap:10px;align-items:center;font-size:14.5px;color:var(--dim);background:#fff;border-radius:999px;padding:9px 18px;box-shadow:var(--shadow)}
+.privacy svg{width:18px;height:18px;color:var(--acc)}
+.studio{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:22px;align-items:start}
 .wiz{position:sticky;top:96px}
-.steps{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap}
-.steps button{flex:1 1 0;min-width:64px;min-height:40px;border:0;background:transparent;padding:8px 2px 0;text-align:start;font:600 13px var(--sans);color:var(--dim);
-  border-top:3px solid var(--line);transition:all .35s}
+.steps{display:flex;gap:6px;margin-bottom:22px}
+.steps button{flex:1 1 0;min-width:0;border:0;background:transparent;padding:10px 2px 0;min-height:42px;text-align:start;font:500 13.5px var(--head);color:var(--dim);
+  border-top:4px solid var(--card2);transition:all .35s;border-radius:2px}
 .steps button.on{color:var(--fg);border-top-color:var(--acc)}
-.steps button.done{border-top-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+.steps button.done{border-top-color:color-mix(in srgb,var(--acc) 40%,#fff)}
 .pane{display:none}.pane.on{display:block;animation:swapin .5s var(--ease)}
-.pane h3{font-family:var(--serif);font-size:clamp(1.6rem,2.3vw,2.1rem);font-weight:500;margin:0 0 4px;line-height:1.15}
+.pane h3{font-family:var(--head);font-size:clamp(1.55rem,2.2vw,2rem);font-weight:500;margin:0 0 4px;line-height:1.2}
 .pane .hint{color:var(--dim);font-size:15.5px;margin:0 0 20px}
-.field{margin-bottom:20px}
-.field label,.flabel{display:block;font:600 14px var(--sans);color:var(--dim);margin-bottom:8px}
-.input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:13px 16px;font:500 16.5px var(--sans);color:var(--fg)}
-.input:focus{border-color:var(--acc)}
-.input:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
-.chip,.seg button,.crow .seg button,.stations button,.row,.tile{border-color:color-mix(in srgb,var(--fg) 26%,transparent)}
-.seg button{border:1px solid transparent}
-.toggle{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:15.5px;user-select:none}
+.field{margin-bottom:18px}
+.flabel{display:block;font:500 14.5px var(--head);color:var(--dim);margin-bottom:8px}
+.input{width:100%;border:1.5px solid color-mix(in srgb,var(--fg) 16%,transparent);background:var(--card2);border-radius:16px;padding:12px 16px;font:400 16.5px var(--sans);color:var(--fg)}
+.input:focus{border-color:var(--acc);outline:none}
+.input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.toggle{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:15.5px;user-select:none;margin-bottom:10px}
 .toggle input{position:absolute;opacity:0}
-.toggle .sw{width:44px;height:26px;border-radius:99px;background:var(--card2);border:1px solid var(--line);position:relative;flex:none;transition:background .3s}
-.toggle .sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:var(--fg);transition:transform .3s var(--ease)}
-.toggle input:checked + .sw{background:var(--acc)}
-.toggle input:checked + .sw::after{transform:translateX(-18px);background:#fff}
-.toggle input:focus-visible + .sw{outline:2.5px solid var(--acc);outline-offset:3px}
+.toggle .sw{width:46px;height:28px;border-radius:99px;background:var(--card2);border:1.5px solid color-mix(in srgb,var(--fg) 16%,transparent);position:relative;flex:none;transition:background .3s}
+.toggle .sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s var(--ease)}
+.toggle input:checked + .sw{background:var(--acc);border-color:transparent}
+.toggle input:checked + .sw::after{transform:translateX(-18px)}
+.toggle input:focus-visible + .sw{outline:3px solid var(--acc);outline-offset:3px}
 .addrow{display:flex;gap:8px;margin-top:16px}
 .addrow .input{padding:10px 14px;font-size:15px}
-.addrow .btn{white-space:nowrap}
-.wiznav{display:flex;justify-content:space-between;align-items:center;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
-.chip .x{margin-inline-start:6px;opacity:.7}
-
-.out-tabs{display:flex;gap:6px;margin-bottom:14px}
-.out-tabs .seg{width:100%;justify-content:space-between}
-.out-tabs .seg button{flex:1}
+.addrow .btn{white-space:nowrap;box-shadow:none}
+.wiznav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.out-tabs{margin-bottom:14px}
+.out-tabs .seg{width:100%}
+.out-tabs .seg button{flex:1;padding:9px 6px}
 .out-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .out-actions .btn{flex:1 1 auto;justify-content:center}
-.toast{min-height:22px;font-size:14px;color:var(--fg);font-weight:600;text-align:center;margin-top:8px}
+.toast{min-height:22px;font-size:14.5px;color:var(--fg);font-weight:500;text-align:center;margin-top:8px}
 
-/* the map */
-.mapv{background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden}
-.mapv-head{position:relative;padding:38px 34px 30px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 15%,var(--card)),var(--card));overflow:hidden}
-.mapv-head svg.stars{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
-.mapv-head .k{position:relative;font:600 13px var(--sans);letter-spacing:.06em;color:var(--dim)}
-.mapv-head .nm{position:relative;font-family:var(--serif);font-size:clamp(2.2rem,3.6vw,3.2rem);line-height:1.05;margin:6px 0 6px}
+/* map */
+.mapv{background:#fff;border-radius:30px;overflow:hidden;box-shadow:var(--shadow)}
+.mapv-head{position:relative;padding:36px 32px 30px;background:linear-gradient(120deg,#DDEEFA,#F3E9FB 55%,#FCE6EC);overflow:hidden}
+.mapv-head svg.deco{position:absolute;inset-inline-end:18px;top:18px;width:120px;height:66px;opacity:.9}
+.mapv-head .k{position:relative;font:500 14px var(--head);color:var(--dim)}
+.mapv-head .nm{position:relative;font:500 clamp(2.2rem,3.6vw,3.1rem)/1.05 var(--head);margin:6px 0 8px}
 .mapv-head .sub{position:relative;font-size:15px;color:var(--dim)}
-.mapv-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
-.quad{background:var(--card);padding:20px 20px 22px;min-height:170px}
+.mapv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+.quad{background:var(--qc-bg,#F6F9FC);border-radius:22px;padding:18px 18px 20px;min-height:160px}
 .quad .qh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.quad .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.quad .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
 .quad .ic svg{width:18px;height:18px}
-.quad .qt{font-weight:700;font-size:15.5px;line-height:1.25}
-.quad .qn{font-family:var(--num);font-style:italic;font-size:15px;color:var(--dim);margin-inline-start:auto}
+.quad .qt{font:500 15.5px var(--head);line-height:1.25}
+.quad .qn{font:600 15px var(--head);color:var(--dim);margin-inline-start:auto}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:14px;line-height:1.35;padding:6px 11px;border-radius:12px;background:var(--qc-soft,var(--card2));color:var(--fg)}
-.ghost{font-size:14px;color:var(--dim);font-style:normal;opacity:.75}
+.tag{font-size:14px;line-height:1.35;padding:6px 12px;border-radius:14px;background:#fff;color:var(--fg)}
+.ghost{font-size:14px;color:var(--dim);opacity:.8}
 
 /* script */
-.script{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:clamp(22px,2.4vw,32px)}
-.sstep{display:grid;grid-template-columns:42px 1fr;gap:12px;padding:14px 0;border-bottom:1px dashed var(--line)}
-.sstep:last-child{border-bottom:0}
-.sstep .sn{font-family:var(--num);font-style:italic;font-size:24px;color:var(--acc);line-height:1.3}
-.sstep .st{display:block;font:600 13px var(--sans);color:var(--dim);letter-spacing:.04em;margin-bottom:3px}
-.sstep .sx{font-size:17px;line-height:1.75}
-.sstep b{color:var(--acc);font-weight:700}
-.script .tip{margin-top:12px;font-size:14px;color:var(--dim);background:var(--card2);border-radius:14px;padding:12px 14px}
+.script{background:#fff;border-radius:30px;padding:clamp(22px,2.4vw,32px);box-shadow:var(--shadow)}
+.sstep{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.sstep:last-of-type{border-bottom:0}
+.sstep .sn{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:600 15px var(--head);background:color-mix(in srgb,var(--acc) 14%,#fff);color:var(--acc)}
+.sstep .st{display:block;font:500 13.5px var(--head);color:var(--dim);margin-bottom:3px}
+.sstep .sx{font-size:17px;line-height:1.8}
+.sstep b{color:var(--acc);font-weight:600}
+.script .tip{margin-top:12px;font-size:14.5px;color:var(--dim);background:var(--card2);border-radius:16px;padding:12px 16px}
 
-/* child card */
-.kid{border-radius:26px;padding:clamp(24px,2.6vw,36px);background:#FFF8EC;color:#1E1B17;border:1px solid rgba(0,0,0,.08);position:relative;overflow:hidden}
-.kid .kt{font-family:var(--serif);font-size:clamp(2rem,3vw,2.7rem);line-height:1.05;margin:0 0 6px}
-.kid .ks{font-size:17px;margin:0 0 22px;color:#4A4237}
-.kid .kg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.kid .kb{background:#fff;border-radius:18px;padding:16px 16px 14px;border-top:5px solid var(--qc)}
-.kid .kb h4{margin:0 0 8px;font-size:16px}
-.kid .kb ul{margin:0;padding-inline-start:18px;font-size:15px;line-height:1.55}
-.kid .kb .ghost{color:#8a8072}
-.kid .kf{margin-top:20px;font-family:var(--serif);font-size:1.35rem;line-height:1.3}
-.kid .blob{position:absolute;border-radius:50%;opacity:.16;z-index:0}
-.kid>*:not(.blob){position:relative;z-index:1}
+/* kid card */
+.kid{border-radius:30px;padding:clamp(24px,2.6vw,36px);background:linear-gradient(160deg,#FFF9EC,#FDEFF3);color:#2A2745;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.kid .kt{font:500 clamp(2rem,3vw,2.6rem)/1.1 var(--head);margin:0 0 6px;position:relative}
+.kid .ks{font-size:17px;margin:0 0 22px;color:#5E5A7A;position:relative}
+.kid .kg{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}
+.kid .kb{background:#fff;border-radius:20px;padding:16px 16px 14px;border-top:6px solid var(--qc)}
+.kid .kb h4{margin:0 0 8px;font:500 16px var(--head)}
+.kid .kb ul{margin:0;padding-inline-start:18px;font-size:15px;line-height:1.6}
+.kid .kf{margin-top:20px;font:500 1.35rem/1.35 var(--head);position:relative}
 
-/* setting tiles */
+/* book */
+.book-ctrl{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin-bottom:14px;background:#fff;border-radius:22px;padding:14px 18px;box-shadow:var(--shadow)}
+.book-ctrl .grp{display:flex;align-items:center;gap:8px}
+.book-ctrl .grp > span{font:500 13.5px var(--head);color:var(--dim)}
+.sw-c{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--fg) 20%,transparent);padding:0}
+.sw-c.on{box-shadow:0 0 0 3px var(--acc)}
+.book-ctrl .seg{box-shadow:none;background:var(--card2)}
+.book-ctrl .seg button{padding:6px 12px;font-size:14px}
+.book-ctrl .toggle{margin:0;font-size:14.5px}
+.bk-page{background:#fff;border-radius:30px;overflow:hidden;box-shadow:var(--shadow)}
+.bk-art svg{display:block;width:100%;height:auto}
+.bk-text{padding:22px 30px 28px;font:400 clamp(1.25rem,1.8vw,1.55rem)/1.6 var(--head);color:#2A2745}
+.bk-text p{margin:0 0 8px}
+.bk-text ul{margin:6px 0 8px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.bk-text li{display:flex;gap:10px;align-items:baseline}
+.bk-text li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--dot,#BBAEF0);flex:none;transform:translateY(-1px)}
+.bk-text h3{font:500 clamp(1.8rem,3vw,2.5rem)/1.15 var(--head);margin:0 0 6px}
+.bk-nav{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.bk-dots{display:flex;gap:6px}
+.bk-dots button{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:color-mix(in srgb,var(--fg) 18%,transparent)}
+.bk-dots button.on{background:var(--acc);width:26px;border-radius:9px}
+.bk-note{font-size:14px;color:var(--dim);margin:12px 2px 0}
+
+/* tiles */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{display:flex;gap:14px;text-align:start;align-items:flex-start;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px 18px;transition:all .4s var(--ease)}
-.tile .bx{width:24px;height:24px;border-radius:8px;border:1.5px solid var(--dim);flex:none;margin-top:2px;display:grid;place-items:center;transition:all .3s}
+.tile{display:flex;gap:14px;text-align:start;align-items:flex-start;border:2px solid transparent;background:#fff;border-radius:22px;padding:16px 18px;transition:all .4s var(--ease);box-shadow:var(--shadow)}
+.tile .bx{width:26px;height:26px;border-radius:9px;border:2px solid color-mix(in srgb,var(--fg) 25%,transparent);flex:none;margin-top:2px;display:grid;place-items:center;transition:all .3s}
 .tile .bx svg{width:15px;height:15px;opacity:0;color:var(--onacc)}
-.tile strong{display:block;font-size:16.5px;margin-bottom:2px}
+.tile strong{display:block;font:500 16.5px var(--head);margin-bottom:2px}
 .tile span{font-size:14.5px;color:var(--dim);line-height:1.5}
 .tile.on{border-color:var(--acc)}
 .tile.on .bx{background:var(--acc);border-color:var(--acc)}
 .tile.on .bx svg{opacity:1}
 .meter{display:flex;align-items:center;gap:14px;margin-top:18px;font-size:15px;color:var(--dim)}
-.meter .bar{flex:1;height:6px;border-radius:9px;background:var(--card2);overflow:hidden}
-.meter .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .6s var(--ease)}
+.meter .bar{flex:1;height:8px;border-radius:9px;background:#fff;overflow:hidden}
+.meter .bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:9px;transition:width .6s var(--ease)}
+
+/* who */
+.who-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.who-grid .card h3{font:500 1.35rem var(--head);margin:0 0 8px}
+.who-grid .card p{margin:0;font-size:16px;color:var(--dim)}
+.who-grid .main{grid-column:1/-1;background:color-mix(in srgb,var(--acc) 10%,#fff)}
+.who-grid .main p{color:var(--fg);font-size:17px}
 
 /* stations */
-.stations{display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap}
-.stations button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 16px;font:600 15px var(--sans);transition:all .35s}
-.stations button b{font-family:var(--num);font-style:italic;font-weight:500;margin-inline-end:6px;color:var(--acc)}
-.stations button.on{background:var(--fg);color:var(--bg)}
-.aside{display:flex;gap:12px;margin-top:18px;font-size:14.5px;color:var(--dim);align-items:flex-start}
-.aside b{color:var(--fg)}
+.stations{display:flex;gap:8px;flex-wrap:wrap}
+.stations button{border:0;background:#fff;border-radius:999px;padding:9px 16px;font:500 15px var(--head);transition:all .35s;box-shadow:var(--shadow)}
+.stations button b{font-weight:600;margin-inline-end:6px;color:var(--acc)}
+.stations button.on{background:var(--acc);color:var(--onacc)}
+.stations button.on b{color:var(--onacc)}
+.aside{display:flex;gap:12px;margin-top:18px;font-size:15px;color:var(--dim);align-items:flex-start}
+.aside .dot{width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;box-shadow:var(--shadow);color:var(--acc);font-weight:600}
+.aside b{color:var(--fg);font-weight:500}
 
-/* do / avoid */
+/* do/avoid */
 .doav{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.doav h3{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0 0 14px;display:flex;align-items:center;gap:12px}
-.doav h3 i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:17px;flex:none}
+.doav h3{font:500 1.6rem var(--head);margin:0 0 12px;display:flex;align-items:center;gap:12px}
+.doav h3 i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:17px;flex:none}
 .doav ul{list-style:none;margin:0;padding:0}
-.doav li{padding:12px 0;border-bottom:1px solid var(--line);font-size:16.5px}
+.doav li{padding:11px 0;border-bottom:1px solid var(--line);font-size:16.5px}
 .doav li:last-child{border-bottom:0}
 .doav .yes h3 i{background:var(--acc);color:var(--onacc)}
 .doav .no h3 i{background:var(--card2);color:var(--fg)}
 .doav .no li{color:var(--dim)}
 
 /* reactions */
-.r3{display:grid;gap:12px;margin-top:6px}
-.r3 .blk{border-radius:16px;padding:14px 18px;background:var(--card2)}
-.r3 .blk h4{margin:0 0 4px;font:700 13px var(--sans);letter-spacing:.05em;color:var(--dim)}
+.r3{display:grid;gap:10px;margin-top:6px}
+.r3 .blk{border-radius:18px;padding:13px 18px;background:var(--card2)}
+.r3 .blk h4{margin:0 0 3px;font:500 13.5px var(--head);color:var(--dim)}
 .r3 .blk p{margin:0;font-size:16.5px}
-.r3 .say{background:color-mix(in srgb,var(--acc) 14%,var(--card));}
-.r3 .say p{font-family:var(--serif);font-size:1.3rem;line-height:1.4}
+.r3 .say{background:color-mix(in srgb,var(--acc) 12%,#fff)}
+.r3 .say p{font-family:var(--head);font-size:1.25rem;line-height:1.45}
 
-/* timeline */
-.tline{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;position:relative;margin-top:12px}
-.tline::before{content:"";position:absolute;top:22px;inset-inline:6%;height:1px;background:var(--line)}
-.tnode{position:relative}
-.tnode .dot{width:44px;height:44px;border-radius:50%;background:var(--bg);border:1.5px solid var(--acc);display:grid;place-items:center;
-  font-family:var(--num);font-style:italic;font-size:19px;color:var(--acc);margin-bottom:18px;position:relative;transition:background 1s}
-.tnode h3{font-family:var(--serif);font-weight:500;font-size:1.45rem;margin:0 0 6px;line-height:1.2}
-.tnode p{margin:0;font-size:15.5px;color:var(--dim)}
-.alert{display:flex;gap:16px;align-items:flex-start;margin-top:34px;border-radius:18px;padding:18px 22px;background:var(--card);border:1px solid var(--line)}
-.alert .ai{width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-weight:800;flex:none}
-.alert p{margin:0;font-size:16px}
+/* connections */
+.csteps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.csteps button{border:0;background:#fff;border-radius:999px;padding:9px 16px;font:500 15px var(--head);box-shadow:var(--shadow);transition:all .35s}
+.csteps button b{color:var(--acc);margin-inline-end:6px}
+.csteps button.on{background:var(--acc);color:var(--onacc)}
+.csteps button.on b{color:var(--onacc)}
+.alert{display:flex;gap:16px;align-items:flex-start;margin-top:22px;border-radius:22px;padding:16px 20px;background:#fff;box-shadow:var(--shadow)}
+.alert .ai{width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-weight:700;flex:none}
+.alert p{margin:0;font-size:15.5px}
 
-/* privacy vs secret */
+/* privacy */
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 24px}
-.vs .card h3{font-family:var(--serif);font-size:2.1rem;font-weight:500;margin:0 0 8px}
+.vs .card h3{font:500 2rem var(--head);margin:0 0 8px}
 .vs .card p{margin:0;font-size:16px}
-.vs .priv{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.vs .priv{background:color-mix(in srgb,var(--acc) 12%,#fff)}
 .vs .priv h3{color:var(--acc)}
-.vs .sec h3{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:color-mix(in srgb,var(--fg) 45%,transparent)}
-.motto{font-family:var(--serif);font-size:clamp(1.4rem,2.2vw,2rem);margin:0}
+.vs .sec h3{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:color-mix(in srgb,var(--fg) 40%,transparent);color:var(--dim)}
+.motto{font:500 clamp(1.4rem,2.1vw,1.9rem)/1.4 var(--head);margin:0}
 
 /* circles */
 .ringbtns{display:flex;flex-wrap:wrap;gap:8px}
-.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
-.cgrid .blk{background:var(--card2);border-radius:16px;padding:13px 16px}
-.cgrid .blk h4{margin:0 0 3px;font:700 13px var(--sans);letter-spacing:.05em;color:var(--dim)}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.cgrid .blk{background:var(--card2);border-radius:18px;padding:12px 16px}
+.cgrid .blk h4{margin:0 0 3px;font:500 13.5px var(--head);color:var(--dim)}
 .cgrid .blk p{margin:0;font-size:15.5px;line-height:1.6}
 .cgrid .full{grid-column:1/-1}
-.cgrid .ex{background:color-mix(in srgb,var(--acc) 13%,var(--card))}
-.cgrid .ex p{font-family:var(--serif);font-size:1.22rem;line-height:1.4}
+.cgrid .ex{background:color-mix(in srgb,var(--acc) 12%,#fff)}
+.cgrid .ex p{font-family:var(--head);font-size:1.15rem;line-height:1.45}
 
 /* rights */
 .rights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.right{display:flex;flex-direction:column;min-height:220px}
-.right .n{font-family:var(--num);font-style:italic;font-size:30px;color:var(--acc);line-height:1;margin-bottom:16px}
-.right h3{font-family:var(--serif);font-weight:500;font-size:1.4rem;line-height:1.2;margin:0 0 8px}
+.right{display:flex;flex-direction:column}
+.right .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 17px var(--head);color:#fff;margin-bottom:14px;background:var(--acc)}
+.right h3{font:500 1.3rem/1.25 var(--head);margin:0 0 8px}
 .right p{margin:0 0 14px;font-size:15.5px;color:var(--dim);line-height:1.6}
-.right .src{margin-top:auto;font-size:12.5px;font-weight:600;color:var(--fg);opacity:.7;border-top:1px solid var(--line);padding-top:10px}
-.right.key{background:var(--fg);color:var(--bg);border-color:transparent}
-.right.key p{color:color-mix(in srgb,var(--bg) 75%,var(--fg))}
-.right.key .src{color:var(--bg);border-color:color-mix(in srgb,var(--bg) 25%,transparent)}
-.disclaimer{margin-top:18px;font-size:13.5px;color:var(--dim)}
+.right .src{margin-top:auto;font-size:13px;font-weight:500;color:var(--dim);border-top:1px solid var(--line);padding-top:10px}
+.right.key{background:var(--acc);color:var(--onacc)}
+.right.key .n{background:#fff;color:var(--acc)}
+.right.key p,.right.key .src{color:color-mix(in srgb,var(--onacc) 85%,transparent);border-color:color-mix(in srgb,var(--onacc) 30%,transparent)}
+.disclaimer{margin-top:18px;font-size:14px;color:var(--dim)}
 
 /* compass */
-.compass{display:grid;gap:10px}
-.crow{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.compass{display:grid}
+.crow{display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .crow:last-child{border-bottom:0}
-.crow strong{font-size:16px}
-.crow .seg{background:transparent;border:0;padding:0;gap:6px}
-.crow .seg button{border:1px solid color-mix(in srgb,var(--fg) 26%,transparent);font-size:13.5px;padding:7px 11px;white-space:nowrap;min-height:38px}
-.crow .seg{flex-wrap:nowrap}
+.crow strong{font:500 15.5px var(--head)}
+.crow .seg{box-shadow:none;background:transparent;padding:0;gap:6px;flex-wrap:nowrap}
+.crow .seg button{border:1.5px solid color-mix(in srgb,var(--fg) 16%,transparent);font-size:13.5px;padding:7px 11px;white-space:nowrap;min-height:38px}
+.crow .seg button.on{border-color:transparent}
 #compass.scene.split .col{width:min(680px,52vw)}
-#compass .crow{grid-template-columns:118px 1fr;padding:9px 0}
-.crow .seg button.on{background:var(--acc);color:var(--onacc);border-color:transparent}
-.who{margin-top:16px}
-.whobar{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
-.whobar button{border:0;border-radius:12px;padding:8px 12px 7px;background:var(--card2);text-align:start;transition:all .35s}
-.whobar button small{display:block;font-family:var(--num);font-style:italic;font-size:15px;color:var(--dim)}
-.whobar button span{font-size:14.5px;font-weight:600;line-height:1.35;display:block}
-.whobar button.on{background:var(--fg);color:var(--bg)}
-.whobar button.on small{color:var(--bg);opacity:.7}
-.agree{margin-top:14px;background:color-mix(in srgb,var(--acc) 12%,var(--card));border-radius:18px;padding:18px 22px}
-.agree h4{margin:0 0 6px;font:700 13px var(--sans);letter-spacing:.05em;color:var(--dim)}
-.agree p{margin:0;font-family:var(--serif);font-size:1.08rem;line-height:1.5}
+.whobar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.whobar button{border:0;border-radius:16px;padding:8px 12px 7px;background:#fff;text-align:start;transition:all .35s;box-shadow:var(--shadow)}
+.whobar button small{display:block;font:600 14px var(--head);color:var(--dim);unicode-bidi:plaintext}
+.whobar button span{font:500 14.5px var(--head);line-height:1.35;display:block}
+.whobar button.on{background:var(--acc);color:var(--onacc)}
+.whobar button.on small{color:var(--onacc)}
+.agree{margin-top:14px;background:color-mix(in srgb,var(--acc) 11%,#fff);border-radius:22px;padding:16px 20px}
+.agree h4{margin:0 0 6px;font:500 13.5px var(--head);color:var(--dim)}
+.agree p{margin:0;font:400 1.05rem/1.6 var(--head)}
 
 /* answers */
 .answers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
 .answer{display:flex;flex-direction:column}
-.answer .lv{display:flex;gap:4px;margin-bottom:18px}
-.answer .lv i{height:6px;flex:1;border-radius:9px;background:var(--card2)}
+.answer .lv{display:flex;gap:5px;margin-bottom:16px}
+.answer .lv i{height:8px;flex:1;border-radius:9px;background:var(--card2)}
 .answer .lv i.f{background:var(--acc)}
-.answer h3{margin:0 0 10px;font:700 14px var(--sans);letter-spacing:.04em;color:var(--dim)}
-.answer .quote{font-size:clamp(1.3rem,1.9vw,1.7rem)}
+.answer h3{margin:0 0 10px;font:500 15px var(--head);color:var(--dim)}
+.answer .quote{font-size:clamp(1.25rem,1.8vw,1.6rem)}
 .answer p{margin:12px 0 0;font-size:14.5px;color:var(--dim)}
-.ask{display:inline-block;font-family:var(--serif);font-size:1.3rem;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 18px;margin-bottom:22px}
-
-/* closing & credit */
-.credit{margin-top:40px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;padding-top:28px;border-top:1px solid var(--line)}
-.mono{width:76px;height:76px;border-radius:50%;background:transparent;border:1.5px solid var(--acc);color:var(--acc);display:grid;place-items:center;font-family:var(--serif);font-size:19px;font-weight:500;letter-spacing:.02em}
-.credit .nm{font-family:var(--serif);font-size:clamp(1.8rem,2.6vw,2.5rem);line-height:1.1}
-.credit .rl{font-size:16px;color:var(--dim);margin-top:4px}
-.hero-credit{display:inline-flex;align-items:center;gap:14px;margin-top:56px;padding:10px 20px 10px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
-.hero-credit .mono{width:50px;height:50px;font-size:13px}
-.hero-credit div{line-height:1.35}
-.hero-credit strong{font-size:16px;font-weight:600;display:block}
-.hero-credit span{font-size:13.5px;color:var(--dim)}
-footer{position:relative;z-index:2;padding:30px clamp(18px,6vw,96px) 40px;font-size:13.5px;color:var(--dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line)}
-.scrollcue{position:absolute;bottom:28px;inset-inline-start:clamp(18px,6vw,96px);font-size:13.5px;color:var(--dim);display:flex;gap:10px;align-items:center}
-.scrollcue i{width:1px;height:34px;background:var(--dim);display:block;animation:cue 2.6s var(--ease) infinite;transform-origin:top}
-@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.ask{display:inline-block;font:500 1.3rem var(--head);background:#fff;border-radius:22px 22px 22px 6px;padding:10px 20px;margin-bottom:22px;box-shadow:var(--shadow)}
 
 /* talkback */
 .talk{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:start}
 .talk form .input{margin-bottom:12px}
 .talk textarea.input{min-height:150px;resize:vertical;line-height:1.6}
 .talk .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.talk .rules{font-size:14px;color:var(--dim);margin:0 0 16px;line-height:1.6}
+.talk .rules{font-size:14.5px;color:var(--dim);margin:0 0 16px;line-height:1.6}
 .talk .count{font-size:13px;color:var(--dim);direction:ltr;text-align:left;margin:-6px 0 12px}
 .tlist{display:flex;flex-direction:column;gap:12px}
-.tc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 22px}
+.tc{background:#fff;border-radius:22px;padding:18px 22px;box-shadow:var(--shadow)}
 .tc .who{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim);margin-bottom:6px}
-.tc .who b{color:var(--fg);font-weight:600}
+.tc .who b{color:var(--fg);font:500 15px var(--head)}
 .tc p{margin:0;font-size:16.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
-.tempty{font-family:var(--serif);font-size:1.4rem;color:var(--dim);padding:20px 0}
+.tempty{font:500 1.35rem var(--head);color:var(--dim);padding:20px 0}
 .tmore{align-self:flex-start}
-@media (max-width:900px){.talk{grid-template-columns:1fr}}
 
-/* print document (hidden on screen) */
+/* credit */
+.credit{margin-top:40px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;padding:22px 26px;background:#fff;border-radius:30px;box-shadow:var(--shadow)}
+.mono{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p4) 50%,var(--p2));color:#fff;display:grid;place-items:center;font:600 19px var(--head);letter-spacing:.02em}
+.credit .nm{font:500 clamp(1.7rem,2.4vw,2.3rem)/1.15 var(--head)}
+.credit .rl{font-size:16px;color:var(--dim);margin-top:4px}
+.hero-credit{display:inline-flex;align-items:center;gap:14px;margin-top:52px;padding:10px 22px 10px 10px;border-radius:999px;background:#fff;box-shadow:var(--shadow)}
+.hero-credit .mono{width:50px;height:50px;font-size:13px}
+.hero-credit div{line-height:1.4}
+.hero-credit strong{font:500 16px var(--head);display:block}
+.hero-credit span{font-size:13.5px;color:var(--dim)}
+footer{position:relative;z-index:2;padding:30px clamp(18px,6vw,96px) 40px;font-size:13.5px;color:var(--dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line)}
+.scrollcue{position:absolute;bottom:28px;inset-inline-start:clamp(18px,6vw,96px);font:500 14px var(--head);color:var(--dim);display:flex;gap:10px;align-items:center}
+.scrollcue i{width:2px;height:34px;background:var(--acc);border-radius:2px;display:block;animation:cue 2.6s var(--ease) infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* scene illustrations */
+.scene.split{justify-content:space-between;gap:4vw}
+.art{flex:0 1 min(560px,42vw);margin:0;opacity:0}
+.art svg{display:block;width:100%;height:auto;filter:drop-shadow(0 24px 40px rgba(31,50,71,.10))}
+.seen .art{opacity:1;animation:artin 1.1s var(--ease) both, floaty 8s ease-in-out 1.2s infinite}
+@keyframes artin{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes floaty{50%{transform:translateY(-8px)}}
+
 #printDoc{display:none}
 
-/* ---------- responsive ---------- */
 @media (max-width:1100px){
   .chapters a span{display:none}
   .reasons{grid-template-columns:repeat(3,1fr)}
@@ -395,106 +413,98 @@ footer{position:relative;z-index:2;padding:30px clamp(18px,6vw,96px) 40px;font-s
 @media (max-width:900px){
   .chapters,.byline{display:none}
   .scene{padding:100px 16px 70px;align-items:flex-start}
-  .scene.split .col{width:100%}
-  .studio{grid-template-columns:1fr}
-  .wiz{position:static}
-  .duo,.doav,.vs,.cgrid,.tiles,.answers{grid-template-columns:1fr}
+  .scene.split .col,#compass.scene.split .col{width:100%}
+  .scene.split{flex-direction:column;gap:6px}
+  .art{order:-1;width:100%;max-width:400px;flex:none;margin:0 auto}
+  .duo,.doav,.vs,.cgrid,.tiles,.answers,.talk,.who-grid{grid-template-columns:1fr}
   .reasons{grid-template-columns:1fr 1fr}
-  .reason{min-height:0}
-  .reason .n{padding-bottom:14px}
-  .tline{grid-template-columns:1fr 1fr;row-gap:26px}
-  .tline::before{display:none}
   .rights{grid-template-columns:1fr}
   .crow{grid-template-columns:1fr;gap:8px}
+  .crow .seg{flex-wrap:wrap}
   .mapv-grid,.kid .kg{grid-template-columns:1fr}
   .whobar{grid-template-columns:1fr}
-  .card.focus{background:color-mix(in srgb,var(--card) 94%,transparent)}
-  .wl.btn,.wl{display:none}
-  #compass .crow{grid-template-columns:1fr}
-  .crow .seg{flex-wrap:wrap}
-  #compass.scene.split .col{width:100%}
-  .out-tabs .seg button{padding:9px 8px;font-size:14px}
+  .wl{display:none}
+  .steps button{font-size:12px}
 }
 @media (max-width:520px){
   body{font-size:16px}
   .reasons{grid-template-columns:1fr}
-  .tline{grid-template-columns:1fr}
-  .row{grid-template-columns:70px 1fr;padding:14px}
-  .row .age{font-size:24px}
+  .row{grid-template-columns:66px 1fr;padding:14px}
+  .row .age{font-size:22px}
+  .out-tabs .seg button{font-size:13.5px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .w,.fade{opacity:1!important;transform:none!important;animation:none!important;font-weight:380}
+  .w,.fade{opacity:1!important;transform:none!important;animation:none!important;font-weight:500}
   .fade{transition:none}
   .scrollcue i{animation:none}
+  .art{opacity:1!important;animation:none!important}
 }
 
-/* ---------- print ---------- */
 @media print{
-  @page{size:A4;margin:14mm}
-  body[data-theme]{--bg:#fff;--fg:#15171C;--dim:#555;--card:#fff;--card2:#F1EEE7;--line:rgba(0,0,0,.14)}
-  :root{--acc:#17744B!important;--onacc:#fff!important}
-  body{background:#fff!important;color:#15171C!important}
+  @page{margin:12mm}
+  body[data-theme]{--bg:#fff;--fg:#1F3247;--dim:#56677A;--card2:#F1F6FA;--line:rgba(0,0,0,.12)}
+  :root{--acc:#2B7BB0!important;--onacc:#fff!important;--shadow:none}
+  body{background:#fff!important}
   body > *:not(#printDoc){display:none!important}
-  #printDoc{display:block!important;font-family:var(--sans);color:#15171C}
+  #printDoc{display:block!important;color:#1F3247}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pd-page{page-break-after:always;break-after:page}
   .pd-page:last-child{page-break-after:auto;break-after:auto}
-  .pd-top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #ccc;padding-bottom:6px;margin-bottom:16px;font-size:11px;color:#555}
-  .pd-h{font-family:var(--serif);font-size:28px;font-weight:500;margin:0 0 4px}
-  .pd-sub{font-size:12.5px;color:#555;margin:0 0 16px}
-  .pd-foot{margin-top:18px;font-size:10.5px;color:#666;border-top:1px solid #ddd;padding-top:6px}
-  #printDoc .mapv,#printDoc .script,#printDoc .kid{border:1px solid #ddd;box-shadow:none}
-  #printDoc .quad{min-height:92mm;padding:20px}
-  #printDoc .mapv-head{padding:34px 30px!important}
-  #printDoc .mapv-head .nm{font-size:54px!important}
-  .pd-list>div{display:grid;grid-template-columns:52mm 1fr;padding:9px 0;border-bottom:1px solid #e5e1d8;align-items:center}
-  .pd-pill{display:inline-block;border:1px solid #17744B;border-radius:99px;padding:2px 12px;color:#17744B;font-weight:600}
-  .pd-agree{background:#EEF6F1;border-radius:14px;padding:18px 22px;font-family:var(--serif);font-size:20px;line-height:1.5;margin-top:20px}
-  .pd-sign{margin-top:40mm;display:flex;justify-content:space-between;gap:10mm;font-size:12px;color:#555}
-  .pd-sign span{flex:1;border-top:1px solid #999;padding-top:6px}
-  .pd-h{font-size:34px}
-  .pd-top{font-size:10px;letter-spacing:.06em;border-bottom-color:#C4B6A2}
-  #printDoc .tag{font-size:13.5px;padding:6px 10px}
-  #printDoc .sstep{padding:8px 0}
+  .pd-top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #DDEEFA;padding-bottom:6px;margin-bottom:16px;font:500 10.5px var(--head);color:#56677A}
+  .pd-h{font:500 32px var(--head);margin:0 0 4px}
+  .pd-sub{font-size:12.5px;color:#56677A;margin:0 0 16px}
+  .pd-foot{margin-top:16px;font-size:10px;color:#666;border-top:1px solid #ddd;padding-top:6px}
+  #printDoc .mapv,#printDoc .script,#printDoc .kid,#printDoc .bk-page{box-shadow:none;border:1px solid #e6e9ee}
+  #printDoc .quad{min-height:88mm;padding:18px}
+  #printDoc .mapv-head .nm{font-size:50px}
+  #printDoc .tag{font-size:13px;padding:5px 10px}
+  #printDoc .sstep{padding:7px 0}
   #printDoc .sstep .sx{font-size:13.5px;line-height:1.6}
-  #printDoc .kid .kg{grid-template-columns:1fr 1fr}
-  #printDoc .mapv-grid{grid-template-columns:1fr 1fr}
-  #printDoc .pd-list{font-size:13px;line-height:1.7}
-  #printDoc .pd-list b{display:inline-block;min-width:120px}
+  #printDoc .kid .kg,#printDoc .mapv-grid{grid-template-columns:1fr 1fr}
+  .pd-list>div{display:grid;grid-template-columns:52mm 1fr;padding:9px 0;border-bottom:1px solid #e6e9ee;align-items:center}
+  .pd-pill{display:inline-block;border:1.5px solid #2B7BB0;border-radius:99px;padding:2px 12px;color:#2B7BB0;font-weight:500}
+  .pd-agree{background:#EAF4FB;border-radius:16px;padding:18px 22px;font:400 19px/1.55 var(--head);margin-top:20px}
+  .pd-sign{margin-top:36mm;display:flex;justify-content:space-between;gap:10mm;font-size:12px;color:#555}
+  .pd-sign span{flex:1;border-top:1px solid #999;padding-top:6px}
+  .bk-print{height:182mm;display:flex;flex-direction:column}
+  .bk-print .bk-page{display:flex;flex-direction:column;height:100%;border-radius:20px}
+  .bk-print .bk-art{flex:0 0 auto}
+  .bk-print .bk-art svg{max-height:120mm;width:auto;margin:0 auto}
+  .bk-print .bk-text{font-size:21px;padding:14px 26px}
+  .bk-print .bk-text h3{font-size:34px}
 }
 </style>
+<style id="pageSize">@media print{@page{size:A4 portrait}}</style>
 </head>
-<body data-theme="paper">
+<body data-theme="sky">
 
-<canvas id="world" aria-hidden="true"></canvas>
-<div id="labels" aria-hidden="false"></div>
 <div class="progress" id="progress"></div>
 
 <header class="topbar">
-  <a class="brand" href="#hero"><i></i>לספר לילד</a>
-  <nav class="chapters" aria-label="פרקי המדריך">
-    <a href="#feel" data-ch="1"><b>01</b><span>אתם</span></a>
-    <a href="#secret" data-ch="2"><b>02</b><span>למה לספר</span></a>
-    <a href="#studio" data-ch="3"><b>03</b><span>המפה של הילד</span></a>
-    <a href="#setting" data-ch="4"><b>04</b><span>השיחה</span></a>
-    <a href="#reactions" data-ch="5"><b>05</b><span>אחרי השיחה</span></a>
-    <a href="#privacy" data-ch="6"><b>06</b><span>מעגלים וזכויות</span></a>
-    <a href="#talk" data-ch="7"><b>*</b><span>תגובות</span></a>
+  <a class="brand pill" href="#hero"><svg viewBox="0 0 30 26" aria-hidden="true" style="width:28px;height:24px"><path d="M4 2h22a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H12l-6 5v-5H4a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z" fill="#BBAEF0"/><path d="M15 15.5c-4-3-5.5-5-3.6-6.6 1.3-1 2.9-.4 3.6.8.7-1.2 2.3-1.8 3.6-.8 1.9 1.6.4 3.6-3.6 6.6z" fill="#fff"/></svg>לספר לילד</a>
+  <nav class="chapters pill" aria-label="פרקי המדריך">
+    <a href="#feel" data-ch="1"><b>1</b><span>אתם</span></a>
+    <a href="#secret" data-ch="2"><b>2</b><span>למה לספר</span></a>
+    <a href="#studio" data-ch="3"><b>3</b><span>המפה והספר</span></a>
+    <a href="#who" data-ch="4"><b>4</b><span>השיחה</span></a>
+    <a href="#reactions" data-ch="5"><b>5</b><span>אחרי השיחה</span></a>
+    <a href="#privacy" data-ch="6"><b>6</b><span>מעגלים וזכויות</span></a>
+    <a href="#talk" data-ch="7"><b>♡</b><span>תגובות</span></a>
   </nav>
-  <a class="byline" href="#closing">מאת <strong>הודיה זיו ברגר</strong></a>
+  <a class="byline pill" href="#closing">מאת <strong>הודיה זיו ברגר</strong></a>
 </header>
 
 <main>
 
-<!-- ===== HERO ===== -->
-<section class="scene split" id="hero" data-world="minds" data-theme="paper" data-acc="#B0532E" data-ch="0">
+<!-- HERO -->
+<section class="scene split" id="hero" data-world="infinity" data-theme="sky" data-acc="#2B7BB0" data-ch="0">
   <div class="col">
-    <div class="kicker"><span class="n">*</span><span>מדריך להורים</span><span class="rule"></span><span>שיתוף אבחנת אוטיזם</span></div>
+    <div class="kicker"><span class="n">♡</span><span>מדריך להורים · שיתוף אבחנת אוטיזם</span></div>
     <h1 class="split-words"><em>לספר</em> לילד שלכם על האוטיזם שלו</h1>
-    <p class="lead fade">מהרגשות שלכם, דרך מפה אישית של הילד, אל השיחה עצמה ואל מה שבא אחריה.</p>
+    <p class="lead fade">מהרגשות שלכם, דרך מפה אישית וספר מאויר על הילד, אל השיחה עצמה ואל מה שבא אחריה.</p>
     <div class="btns fade d2">
-      <a class="btn solid" href="#studio">לבנות את המפה של הילד שלי</a>
+      <a class="btn solid" href="#studio">לבנות את המפה והספר של הילד שלי</a>
       <a class="btn" href="#feel">להתחיל מההתחלה</a>
     </div>
     <div class="hero-credit fade d3">
@@ -503,22 +513,24 @@ footer{position:relative;z-index:2;padding:30px clamp(18px,6vw,96px) 40px;font-s
     </div>
   </div>
   <div class="scrollcue"><i></i>גללו להמשך</div>
+  <figure class="art" data-art="hero" aria-hidden="true"></figure>
 </section>
 
-<!-- ===== 01 FEELINGS ===== -->
-<section class="scene split" id="feel" data-world="breath" data-theme="ink" data-acc="#6FE3C1" data-ch="1">
+<!-- 1 FEELINGS -->
+<section class="scene split" id="feel" data-world="breath" data-theme="lavender" data-acc="#6A55C8" data-ch="1">
   <div class="col">
-    <div class="kicker"><span class="n">01</span><span>אתם</span></div>
+    <div class="kicker"><span class="n">1</span><span>אתם</span></div>
     <h2 class="split-words">כל מה שאתם מרגישים <em>מקבל כאן מקום</em></h2>
     <p class="lead fade">בחרו את התחושה הקרובה אליכם עכשיו.</p>
     <div class="chips fade d2" id="feelChips" role="group" aria-label="רגשות"></div>
     <div class="card focus fade d3" id="feelCard" aria-live="polite"></div>
   </div>
+  <figure class="art" data-art="feel" aria-hidden="true"></figure>
 </section>
 
-<section class="scene wide" id="herenow" data-world="breath" data-wstate="split" data-theme="ink" data-acc="#F4B740" data-ch="1">
+<section class="scene wide" id="herenow" data-world="breath" data-wstate="split" data-theme="lavender" data-acc="#6A55C8" data-ch="1">
   <div class="col">
-    <div class="kicker"><span class="n">01</span><span>אתם</span></div>
+    <div class="kicker"><span class="n">1</span><span>אתם</span></div>
     <h2 class="split-words">הדאגות שלכם <em>על מחר.</em> העולם שלו <em>היום.</em></h2>
     <div class="duo fade">
       <div class="card">
@@ -540,10 +552,10 @@ footer{position:relative;z-index:2;padding:30px clamp(18px,6vw,96px) 40px;font-s
   </div>
 </section>
 
-<!-- ===== 02 WHY ===== -->
-<section class="scene split" id="secret" data-world="wall" data-theme="camel" data-acc="#1D6B48" data-ch="2">
+<!-- 2 WHY -->
+<section class="scene split" id="secret" data-world="wall" data-theme="blush" data-acc="#B94E6B" data-ch="2">
   <div class="col">
-    <div class="kicker"><span class="n">02</span><span>למה לספר</span></div>
+    <div class="kicker"><span class="n">2</span><span>למה לספר</span></div>
     <h2 class="split-words">מה הילד <em>מבין לבד</em> כשלא מספרים לו?</h2>
     <div class="seg fade" role="group" aria-label="סוד או שיחה">
       <button type="button" class="on" data-secret="0">כשזה סוד</button>
@@ -551,65 +563,73 @@ footer{position:relative;z-index:2;padding:30px clamp(18px,6vw,96px) 40px;font-s
     </div>
     <div class="card focus fade d2" id="secretCard" aria-live="polite"></div>
   </div>
+  <figure class="art" data-art="secret" aria-hidden="true"></figure>
 </section>
 
-<section class="scene wide" id="reasons" data-world="wall" data-wstate="open" data-theme="camel" data-acc="#1D6B48" data-ch="2">
+<section class="scene wide" id="reasons" data-world="wall" data-wstate="open" data-theme="blush" data-acc="#B94E6B" data-ch="2">
   <div class="col">
-    <div class="kicker"><span class="n">02</span><span>למה לספר</span></div>
+    <div class="kicker"><span class="n">2</span><span>למה לספר</span></div>
     <h2 class="split-words">חמש סיבות <em>לא לחכות</em></h2>
     <div class="reasons fade">
-      <div class="card reason"><span class="n">1</span><h3>הוא כבר מרגיש</h3><p>ילדים קולטים שהם שונים הרבה לפני שיש לזה מילה. בלי הסבר, רבים מאשימים את עצמם.</p></div>
-      <div class="card reason"><span class="n">2</span><h3>אמון</h3><p>כשהמילה נאמרת בבית בטון רגוע, הילד לומד שאין בו משהו שצריך להסתיר.</p></div>
-      <div class="card reason"><span class="n">3</span><h3>שותפות</h3><p>כשהוא יודע למה יש ריפוי בעיסוק או אוזניות, הוא שותף, ולא מישהו ש״מתקנים״.</p></div>
-      <div class="card reason"><span class="n">4</span><h3>זהות וחוסן</h3><p>הבנה עצמית יכולה להפחית את המאמץ ״להיראות כמו כולם״, מאמץ שקשור לשחיקה ולחרדה.</p></div>
-      <div class="card reason"><span class="n">5</span><h3>סנגור עצמי</h3><p>רק מי שמכיר את עצמו יכול לבקש: ״אני צריך רגע שקט.״</p></div>
+      <div class="card reason"><span class="n" style="background:#F2A7BC">1</span><h3>הוא כבר מרגיש</h3><p>ילדים קולטים שהם שונים הרבה לפני שיש לזה מילה. בלי הסבר, רבים מאשימים את עצמם.</p></div>
+      <div class="card reason"><span class="n" style="background:#F5CF7E">2</span><h3>אמון</h3><p>כשהמילה נאמרת בבית בטון רגוע, הילד לומד שאין בו משהו שצריך להסתיר.</p></div>
+      <div class="card reason"><span class="n" style="background:#9AD8BE">3</span><h3>שותפות</h3><p>כשהוא יודע למה יש ריפוי בעיסוק או אוזניות, הוא שותף, ולא מישהו ש״מתקנים״.</p></div>
+      <div class="card reason"><span class="n" style="background:#8EC5E6">4</span><h3>זהות וחוסן</h3><p>הבנה עצמית יכולה להפחית את המאמץ ״להיראות כמו כולם״, מאמץ שקשור לשחיקה ולחרדה.</p></div>
+      <div class="card reason"><span class="n" style="background:#BBAEF0">5</span><h3>סנגור עצמי</h3><p>רק מי שמכיר את עצמו יכול לבקש: ״אני צריך רגע שקט.״</p></div>
     </div>
   </div>
 </section>
 
-<section class="scene split" id="ages" data-world="growth" data-theme="paper" data-acc="#2A55E5" data-ch="2">
+<section class="scene split" id="ages" data-world="growth" data-theme="butter" data-acc="#946016" data-ch="2">
   <div class="col">
-    <div class="kicker"><span class="n">02</span><span>למה לספר</span></div>
+    <div class="kicker"><span class="n">2</span><span>למה לספר</span></div>
     <h2 class="split-words">אין גיל <em>מוקדם מדי.</em> ואין גיל מאוחר מדי.</h2>
     <div class="rows fade" id="ageRows">
-      <button type="button" class="row" data-age="0"><span class="age">⁦4–7⁩</span><span><strong>דרך הגוף, החושים והמשחק</strong><span>משפטים קצרים ומוחשיים, עם דוגמאות מהיום שלו.</span></span></button>
-      <button type="button" class="row" data-age="1"><span class="age">⁦8–11⁩</span><span><strong>דרך המוח שעובד בדרך משלו</strong><span>כוחות, קשיים ומה עוזר, יחד באותה שיחה.</span></span></button>
-      <button type="button" class="row" data-age="2"><span class="age">⁦12+⁩</span><span><strong>בגובה העיניים</strong><span>כולל תשובה כנה לשאלה ״למה רק עכשיו?״</span></span></button>
+      <button type="button" class="row" data-age="0"><span class="age">4–7</span><span><strong>דרך הגוף, החושים והמשחק</strong><span>משפטים קצרים ומוחשיים, וספר מאויר על הילד עצמו.</span></span></button>
+      <button type="button" class="row" data-age="1"><span class="age">8–11</span><span><strong>הסיפור שלו, ומה זה אוטיזם</strong><span>כוחות, קשיים ומה עוזר, יחד באותה שיחה.</span></span></button>
+      <button type="button" class="row" data-age="2"><span class="age">12+</span><span><strong>בגובה העיניים</strong><span>כולל תשובה כנה לשאלה ״למה רק עכשיו?״</span></span></button>
     </div>
-    <p class="small fade d2" style="margin:18px 0 0">לילד עם מעט שפה מדוברת: משפט אחד, תמונה או סיפור חברתי, שחוזרים עליו לאורך זמן.</p>
-    <p class="cite fade d2">במחקר על סטודנטים אוטיסטים, מי שלמדו על האוטיזם שלהם בגיל צעיר יותר דיווחו על רווחה ואיכות חיים גבוהות יותר. זה ממצא ראשוני של קשר, ולא כל המחקרים מצאו אותו. רוב אנשי המקצוע והבוגרים האוטיסטים ממליצים לספר מוקדם. <i>Oredipe et al., 2023</i></p>
+    <p class="small fade d2" style="margin:16px 0 0">לילד עם מעט שפה מדוברת: משפט אחד, תמונה או סיפור חברתי, שחוזרים עליו לאורך זמן. המדריך יוצר לכם ספר כזה.</p>
+    <p class="cite fade d2">במחקר על סטודנטים אוטיסטים, מי שלמדו על האוטיזם שלהם בגיל צעיר יותר דיווחו על רווחה ואיכות חיים גבוהות יותר. זה ממצא ראשוני של קשר, ולא כל המחקרים מצאו אותו. רוב אנשי המקצוע והבוגרים האוטיסטים ממליצים לספר מוקדם. (Oredipe et al., 2023)</p>
   </div>
+  <figure class="art" data-art="ages" aria-hidden="true"></figure>
 </section>
 
-<!-- ===== 03 STUDIO ===== -->
-<section class="scene wide" id="studio" data-world="constellation" data-theme="paper" data-acc="#17744B" data-ch="3">
+<!-- 3 STUDIO -->
+<section class="scene wide" id="studio" data-world="constellation" data-theme="sky" data-acc="#2B7BB0" data-ch="3">
   <div class="col">
     <div class="studio-head">
       <div>
-        <div class="kicker"><span class="n">03</span><span>המפה של הילד שלי</span></div>
-        <h2 class="split-words">מפה אישית, <em>ושיחה שנכתבת בשבילו</em></h2>
+        <div class="kicker"><span class="n">3</span><span>המפה והספר של הילד שלי</span></div>
+        <h2 class="split-words">מפה אישית, שיחה, <em>וספר מאויר עליו</em></h2>
       </div>
       <div class="privacy fade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>כל מה שתכתבו נשאר במכשיר שלכם בלבד</div>
     </div>
 
     <div class="studio fade">
-      <!-- wizard -->
       <div class="card wiz">
         <div class="steps" id="wizSteps" role="tablist" aria-label="שלבי המיפוי"></div>
 
         <div class="pane" data-pane="0">
           <h3>נתחיל מהילד</h3>
-          <p class="hint">השפה של המפה והשיחה תותאם לפי מה שתבחרו כאן.</p>
-          <div class="field"><label for="mName">שם (לא חובה)</label><input class="input" id="mName" type="text" maxlength="24" autocomplete="off" placeholder="למשל: נועם"></div>
+          <p class="hint">השפה של השיחה, הכרטיס והספר תותאם לפי מה שתבחרו כאן.</p>
+          <div class="field"><label class="flabel" for="mName">שם (לא חובה)</label><input class="input" id="mName" type="text" maxlength="24" autocomplete="off" placeholder="למשל: נועם"></div>
           <div class="field"><span class="flabel">פונים אל</span><div class="seg" id="mG"><button type="button" data-v="m" class="on">ילד</button><button type="button" data-v="f">ילדה</button></div></div>
-          <div class="field"><span class="flabel">גיל</span><div class="seg" id="mAge"><button type="button" data-v="young">⁦4–7⁩</button><button type="button" data-v="elem" class="on">⁦8–11⁩</button><button type="button" data-v="teen">⁦12+⁩</button></div></div>
-          <div class="field"><span class="flabel">מי מדבר בשיחה</span><div class="seg" id="mSp"><button type="button" data-v="mom">אמא</button><button type="button" data-v="dad">אבא</button><button type="button" data-v="both" class="on">שנינו</button></div></div>
+          <div class="field"><span class="flabel">גיל</span><div class="seg" id="mAge"><button type="button" data-v="young"><bdi dir="ltr">4–7</bdi></button><button type="button" data-v="elem" class="on"><bdi dir="ltr">8–11</bdi></button><button type="button" data-v="teen"><bdi dir="ltr">12+</bdi></button></div></div>
+          <div class="field"><span class="flabel">מי מדבר בשיחה</span><div class="seg" id="mSp"><button type="button" data-v="mom">אמא</button><button type="button" data-v="dad">אבא</button><button type="button" data-v="both" class="on">שני ההורים</button></div></div>
           <label class="toggle"><input type="checkbox" id="mPast"><span class="sw"></span>האבחון היה לפני יותר משנה</label>
         </div>
-        <div class="pane" data-pane="1"></div>
+        <div class="pane" data-pane="1">
+          <h3>הסיפור שלנו</h3>
+          <p class="hint">ילדים מבינים את עצמם דרך הסיפור שלהם: מה ראיתם, ולמה הלכתם לאבחון. בחרו רק מה שהילד יזהה, ושלא יבייש אותו.</p>
+          <label class="toggle"><input type="checkbox" id="mStory" checked><span class="sw"></span>לכלול את הסיפור בשיחה</label>
+          <div class="field" style="margin-top:14px"><span class="flabel">מה שמתם לב בהתפתחות?</span><div id="devChips"></div></div>
+          <div class="field"><label class="flabel" for="mDiag">איפה או אצל מי היה האבחון? (לא חובה)</label><input class="input" id="mDiag" type="text" maxlength="50" autocomplete="off" placeholder="למשל: ד״ר כהן, או המכון להתפתחות הילד"></div>
+        </div>
         <div class="pane" data-pane="2"></div>
         <div class="pane" data-pane="3"></div>
         <div class="pane" data-pane="4"></div>
+        <div class="pane" data-pane="5"></div>
 
         <div class="wiznav">
           <button type="button" class="btn sm" id="wPrev">→ הקודם</button>
@@ -618,18 +638,24 @@ footer{position:relative;z-index:2;padding:30px clamp(18px,6vw,96px) 40px;font-s
         </div>
       </div>
 
-      <!-- output -->
       <div>
         <div class="out-tabs"><div class="seg" id="outTabs" role="tablist">
           <button type="button" class="on" data-v="map">המפה</button>
-          <button type="button" data-v="script">טיוטת השיחה</button>
-          <button type="button" data-v="kid">הכרטיס של הילד</button>
+          <button type="button" data-v="script">השיחה</button>
+          <button type="button" data-v="kid">הכרטיס</button>
+          <button type="button" data-v="book">ספר מאויר</button>
         </div></div>
         <div id="outMap"></div>
         <div id="outScript" hidden></div>
         <div id="outKid" hidden></div>
-        <div class="out-actions">
-          <button type="button" class="btn sm solid" id="bPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>הדפסה / שמירה כ־PDF</button>
+        <div id="outBook" hidden>
+          <div class="book-ctrl" id="bookCtrl"></div>
+          <div id="bookStage"></div>
+          <div class="bk-nav"><button type="button" class="btn sm" id="bkPrev">→ הקודם</button><div class="bk-dots" id="bkDots"></div><button type="button" class="btn sm" id="bkNext">הבא ←</button></div>
+          <p class="bk-note">סיפור חברתי על הילד עצמו, שנבנה מהמפה. מתאים במיוחד לגיל הרך ולילדים עם מעט שפה מדוברת. קוראים אותו יחד, שוב ושוב, בזמנים רגועים.</p>
+        </div>
+        <div class="out-actions" id="outActions">
+          <button type="button" class="btn sm solid" id="bPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg><span id="bPrintTxt">הדפסה / שמירה כ־PDF</span></button>
           <button type="button" class="btn sm" id="bCopy">העתקת השיחה</button>
           <button type="button" class="btn sm" id="bReset">ניקוי</button>
         </div>
@@ -639,49 +665,65 @@ footer{position:relative;z-index:2;padding:30px clamp(18px,6vw,96px) 40px;font-s
   </div>
 </section>
 
-<!-- ===== 04 CONVERSATION ===== -->
-<section class="scene split" id="setting" data-world="room" data-theme="ink" data-acc="#F4B740" data-ch="4">
+<!-- 4 CONVERSATION -->
+<section class="scene split" id="who" data-world="room" data-wstate="three" data-theme="mint" data-acc="#2A7D60" data-ch="4">
   <div class="col">
-    <div class="kicker"><span class="n">04</span><span>השיחה</span></div>
-    <h2 class="split-words">קודם <em>מכינים את המרחב</em></h2>
+    <div class="kicker"><span class="n">4</span><span>השיחה</span></div>
+    <h2 class="split-words">מי <em>בשיחה?</em></h2>
+    <div class="who-grid fade">
+      <div class="card main"><p><b>אם אפשר, שני ההורים יחד.</b> ילד מבין את עצמו דרך העיניים של ההורים שלו. כשהוא רואה את שניכם לצידו, רגועים ומסכימים, הוא שומע שאין כאן משהו מפחיד.</p></div>
+      <div class="card"><h3>הוויסות שלכם הוא חלק מהמסר</h3><p>ישיבה משותפת ורגועה אומרת לילד ״אנחנו בסדר עם זה, ואתה בסדר״. לכן חשוב שתגיעו אחרי שעיבדתם את זה בעצמכם.</p></div>
+      <div class="card"><h3>ומה אם זה לא אפשרי?</h3><p>עדיף הורה אחד רגוע משני הורים במתח. ההורה השני יכול להצטרף אחר כך, עם אותו מסר ואותן מילים.</p></div>
+    </div>
+  </div>
+  <figure class="art" data-art="who" aria-hidden="true"></figure>
+</section>
+
+<section class="scene split" id="setting" data-world="room" data-theme="mint" data-acc="#2A7D60" data-ch="4">
+  <div class="col">
+    <div class="kicker"><span class="n">4</span><span>השיחה</span></div>
+    <h2 class="split-words">מכינים <em>את המרחב</em></h2>
     <div class="tiles fade" id="tiles"></div>
     <div class="meter fade d2"><span id="tileCount">0 מתוך 6</span><span class="bar"><i id="tileBar"></i></span></div>
   </div>
+  <figure class="art" data-art="setting" aria-hidden="true"></figure>
 </section>
 
-<section class="scene split" id="steps" data-world="path" data-theme="ink" data-acc="#F4B740" data-ch="4">
+<section class="scene split" id="steps" data-world="path" data-theme="mint" data-acc="#2A7D60" data-ch="4">
   <div class="col">
-    <div class="kicker"><span class="n">04</span><span>השיחה</span></div>
+    <div class="kicker"><span class="n">4</span><span>השיחה</span></div>
     <h2 class="split-words">השיחה <em>בארבע תחנות</em></h2>
     <div class="stations fade" id="stations"></div>
     <div class="card focus fade d2" id="stationCard" aria-live="polite"></div>
-    <div class="aside fade d3"><span>⏱</span><span><b>⁦5–15⁩ דקות.</b> עדיף קצר וברור. זו השיחה הראשונה מתוך הרבה.</span></div>
+    <div class="aside fade d3"><span class="dot">⏱</span><span><b>5–15 דקות.</b> עדיף קצר וברור. זו השיחה הראשונה מתוך הרבה.</span></div>
   </div>
+  <figure class="art" data-art="steps" aria-hidden="true"></figure>
 </section>
 
-<section class="scene split" id="words" data-world="growth" data-wstate="words" data-theme="ink" data-acc="#8DB6FF" data-ch="4">
+<section class="scene split" id="words" data-world="growth" data-wstate="words" data-theme="mint" data-acc="#2A7D60" data-ch="4">
   <div class="col">
-    <div class="kicker"><span class="n">04</span><span>השיחה</span></div>
+    <div class="kicker"><span class="n">4</span><span>השיחה</span></div>
     <h2 class="split-words">אותן מילים, <em>בגובה שלו</em></h2>
-    <div class="seg fade" id="wordTabs"><button type="button" data-v="0" class="on">⁦4–7⁩</button><button type="button" data-v="1">⁦8–11⁩</button><button type="button" data-v="2">⁦12+⁩</button></div>
+    <div class="seg fade" id="wordTabs"><button type="button" data-v="0" class="on"><bdi dir="ltr">4–7</bdi></button><button type="button" data-v="1"><bdi dir="ltr">8–11</bdi></button><button type="button" data-v="2"><bdi dir="ltr">12+</bdi></button></div>
     <div class="card focus fade d2" id="wordCard" aria-live="polite"></div>
-    <div class="aside fade d3"><span>✦</span><span><b>״אוטיסט״ או ״עם אוטיזם״?</b> רבים מהבוגרים האוטיסטים מעדיפים ״אוטיסט/ית״, אחרים ״על הרצף״. אפשר לשאול את הילד מה מרגיש לו נכון.</span></div>
+    <div class="aside fade d3"><span class="dot">✦</span><span><b>״אוטיסט״ או ״עם אוטיזם״?</b> רבים מהבוגרים האוטיסטים מעדיפים ״אוטיסט/ית״, אחרים ״על הרצף״. אפשר לשאול את הילד מה מרגיש לו נכון.</span></div>
   </div>
+  <figure class="art" data-art="words" aria-hidden="true"></figure>
 </section>
 
-<section class="scene wide" id="doavoid" data-world="room" data-wstate="dim" data-theme="paper" data-acc="#A65F0F" data-ch="4">
+<section class="scene wide" id="doavoid" data-world="room" data-wstate="dim" data-theme="butter" data-acc="#946016" data-ch="4">
   <div class="col">
-    <div class="kicker"><span class="n">04</span><span>השיחה</span></div>
+    <div class="kicker"><span class="n">4</span><span>השיחה</span></div>
     <h2 class="split-words">מה עוזר, <em>ומה פחות</em></h2>
     <div class="doav fade">
       <div class="card yes">
         <h3><i>✓</i>כדאי</h3>
         <ul>
           <li>לומר את המילה ״אוטיזם״ בבירור, בטון רגיל</li>
+          <li>להסביר מה זה שונות נוירולוגית: איך זה במוח, ואיך זה בחיים שלו</li>
           <li>לפתוח בכוחות, ולהיות כנים גם לגבי מה שקשה</li>
           <li>לתת לילד להוביל עם השאלות שלו</li>
           <li>להכיר לו אוטיסטים אחרים: אנשים, ספרים ותכנים שכתבו אוטיסטים</li>
-          <li>לחזור לנושא ברגעים טבעיים לאורך הזמן</li>
           <li>אם יש גם ADHD, חרדה או לקות שפה: להסביר כל אחד בנפרד, כדי שלא הכול ״יהיה האוטיזם״</li>
         </ul>
       </div>
@@ -699,34 +741,33 @@ footer{position:relative;z-index:2;padding:30px clamp(18px,6vw,96px) 40px;font-s
   </div>
 </section>
 
-<!-- ===== 05 AFTER ===== -->
-<section class="scene split" id="reactions" data-world="ripples" data-theme="paper" data-acc="#2A55E5" data-ch="5">
+<!-- 5 AFTER -->
+<section class="scene split" id="reactions" data-world="ripples" data-theme="sky" data-acc="#2B7BB0" data-ch="5">
   <div class="col">
-    <div class="kicker"><span class="n">05</span><span>אחרי השיחה</span></div>
+    <div class="kicker"><span class="n">5</span><span>אחרי השיחה</span></div>
     <h2 class="split-words">כל תגובה <em>היא דרך לעבד</em></h2>
     <div class="chips fade" id="reactChips"></div>
     <div class="card focus fade d2" id="reactCard" aria-live="polite"></div>
   </div>
+  <figure class="art" data-art="reactions" aria-hidden="true"></figure>
 </section>
 
-<section class="scene wide" id="after" data-world="ripples" data-wstate="dim" data-theme="paper" data-acc="#2A55E5" data-ch="5">
+<section class="scene split" id="connect" data-world="connect" data-theme="lavender" data-acc="#6A55C8" data-ch="5">
   <div class="col">
-    <div class="kicker"><span class="n">05</span><span>אחרי השיחה</span></div>
-    <h2 class="split-words">שיחה ראשונה. <em>לא אחרונה.</em></h2>
-    <div class="tline fade">
-      <div class="tnode"><div class="dot">1</div><h3>באותו יום</h3><p>פעילות רגילה ונעימה. בלי לבדוק אם ״הבין״.</p></div>
-      <div class="tnode"><div class="dot">2</div><h3>בימים הקרובים</h3><p>שאלות צצות ברגעים לא צפויים: באוטו, לפני השינה. עונים בקצרה.</p></div>
-      <div class="tnode"><div class="dot">3</div><h3>בחודשים הבאים</h3><p>מחברים את המילה לרגעים בחיים: ״זה קשור לאוטיזם שלך? בוא נבדוק מה עוזר.״</p></div>
-      <div class="tnode"><div class="dot">4</div><h3>בצמתים</h3><p>מעבר לחטיבה, גיל ההתבגרות, לקראת צבא: חוזרים לשיחה, עמוק יותר.</p></div>
-    </div>
-    <div class="alert fade d2"><span class="ai">!</span><p><b>מתי להתייעץ?</b> אם אחרי כמה שבועות יש מצוקה שלא נרגעת, הימנעות מבית הספר, או משפטים של שנאה עצמית, פנו לאיש מקצוע או לשפ״ח. <b>אמירות על רצון למות או פגיעה עצמית:</b> פנו מיד, לא אחרי שבועות (ער״ן 1201, סה״ר, או מוקד חירום).</p></div>
+    <div class="kicker"><span class="n">5</span><span>אחרי השיחה</span></div>
+    <h2 class="split-words">האוטיזם מתברר <em>עם הזמן</em></h2>
+    <p class="lead fade">ילד מבין את האוטיזם שלו כשהמבוגרים סביבו עושים עבורו חיבורים, ברגעים אמיתיים מהחיים. הנה דוגמה:</p>
+    <div class="csteps fade d2" id="cSteps"></div>
+    <div class="card focus fade d2" id="cCard" aria-live="polite"></div>
+    <div class="alert fade d3"><span class="ai">!</span><p><b>מתי להתייעץ?</b> מצוקה שלא נרגעת אחרי כמה שבועות, הימנעות מבית הספר, או משפטים של שנאה עצמית: פנו לאיש מקצוע או לשפ״ח. <b>אמירות על רצון למות או פגיעה עצמית:</b> פנו מיד (ער״ן 1201, סה״ר, או מוקד חירום).</p></div>
   </div>
+  <figure class="art" data-art="connect" aria-hidden="true"></figure>
 </section>
 
-<!-- ===== 06 CIRCLES & RIGHTS ===== -->
-<section class="scene split" id="privacy" data-world="rings" data-wstate="plain" data-theme="camel" data-acc="#962A1D" data-ch="6">
+<!-- 6 CIRCLES & RIGHTS -->
+<section class="scene split" id="privacy" data-world="rings" data-wstate="plain" data-theme="blush" data-acc="#B94E6B" data-ch="6">
   <div class="col">
-    <div class="kicker"><span class="n">06</span><span>מעגלים וזכויות</span></div>
+    <div class="kicker"><span class="n">6</span><span>מעגלים וזכויות</span></div>
     <h2 class="split-words"><em>פרטיות</em> היא לא סוד</h2>
     <div class="vs fade">
       <div class="card sec"><h3>סוד</h3><p>מסתירים כי מתביישים. הילד לומד שיש בו משהו רע.</p></div>
@@ -734,26 +775,28 @@ footer{position:relative;z-index:2;padding:30px clamp(18px,6vw,96px) 40px;font-s
     </div>
     <p class="motto fade d2">בבית מדברים בפתיחות. מחוץ לבית, מספרים לפי בחירה.</p>
   </div>
+  <figure class="art" data-art="privacy" aria-hidden="true"></figure>
 </section>
 
-<section class="scene split" id="circles" data-world="rings" data-theme="camel" data-acc="#962A1D" data-ch="6">
+<section class="scene split" id="circles" data-world="rings" data-theme="blush" data-acc="#B94E6B" data-ch="6">
   <div class="col">
-    <div class="kicker"><span class="n">06</span><span>מעגלים וזכויות</span></div>
+    <div class="kicker"><span class="n">6</span><span>מעגלים וזכויות</span></div>
     <h2 class="split-words">מי צריך לדעת, <em>ומה?</em></h2>
     <div class="ringbtns fade" id="ringBtns"></div>
     <div class="card focus fade d2" id="ringCard" aria-live="polite"></div>
   </div>
+  <figure class="art" data-art="circles" aria-hidden="true"></figure>
 </section>
 
-<section class="scene wide" id="rights" data-world="rings" data-wstate="dim" data-theme="camel" data-acc="#962A1D" data-ch="6">
+<section class="scene wide" id="rights" data-world="rings" data-wstate="dim" data-theme="butter" data-acc="#946016" data-ch="6">
   <div class="col">
-    <div class="kicker"><span class="n">06</span><span>מעגלים וזכויות</span></div>
+    <div class="kicker"><span class="n">6</span><span>מעגלים וזכויות</span></div>
     <h2 class="split-words">הזכות <em>לבחור</em></h2>
     <div class="rights fade">
       <div class="card right key"><span class="n">1</span><h3>האבחנה שייכת לילד ולכם</h3><p>אתם מחליטים למי לספר, מה ומתי. ככל שהילד גדל, ההחלטה עוברת אליו בהדרגה. בגיל 18 היא שלו, אלא אם מונה אפוטרופוס או תומך החלטות.</p><span class="src">עיקרון מנחה</span></div>
       <div class="card right"><span class="n">2</span><h3>מידע רפואי חסוי</h3><p>מידע אבחוני וטיפולי מוגן בחוק. אנשי טיפול וחינוך שמקבלים אותו מחויבים לסודיות, ומותר לבקש מהם לא להעביר אותו הלאה.</p><span class="src">חוק זכויות החולה · חוק הגנת הפרטיות</span></div>
       <div class="card right"><span class="n">3</span><h3>מה מגישים לבית הספר</h3><p>השיתוף עם המסגרת הוא בחירה שלכם. תמיכה בסיסית בבית הספר אפשרית גם בלי ועדה. לסל אישי או לחינוך מיוחד פונים לוועדת זכאות ואפיון, ואליה מגישים מסמכים.</p><span class="src">חוק חינוך מיוחד</span></div>
-      <div class="card right"><span class="n">4</span><h3>מקום בוועדה</h3><p>הורים זכאים להשתתף בוועדת זכאות ואפיון ולהציג את עמדתם, ככלל לבחור בין שילוב בכיתה רגילה לחינוך מיוחד, להגיע עם מלווה ולערער על ההחלטה.</p><span class="src">חוק חינוך מיוחד, תיקון 11</span></div>
+      <div class="card right"><span class="n">4</span><h3>מקום בוועדה</h3><p>הורים זכאים להשתתף בוועדת זכאות ואפיון, להציג את עמדתם, ככלל לבחור בין שילוב בכיתה רגילה לחינוך מיוחד, להגיע עם מלווה ולערער על ההחלטה.</p><span class="src">חוק חינוך מיוחד, תיקון 11</span></div>
       <div class="card right"><span class="n">5</span><h3>הקול של הילד</h3><p>לילד יש זכות שדעתו תישמע בעניינים שנוגעים לו, לפי גילו ובשלותו.</p><span class="src">אמנת האו״ם לזכויות הילד, סעיף 12</span></div>
       <div class="card right"><span class="n">6</span><h3>מסמכים לרשויות</h3><p>טפסים לביטוח לאומי ולוועדות כתובים בשפת קשיים כדי להוכיח זכאות. זו שפה של בירוקרטיה, לא תיאור של הילד.</p><span class="src">שמרו אותם במקום פרטי</span></div>
     </div>
@@ -761,28 +804,27 @@ footer{position:relative;z-index:2;padding:30px clamp(18px,6vw,96px) 40px;font-s
   </div>
 </section>
 
-<section class="scene split" id="compass" data-world="rings" data-wstate="compass" data-theme="paper" data-acc="#C42D6F" data-ch="6">
+<section class="scene split" id="compass" data-world="rings" data-wstate="compass" data-theme="sky" data-acc="#2B7BB0" data-ch="6">
   <div class="col">
-    <div class="kicker"><span class="n">06</span><span>מעגלים וזכויות</span></div>
+    <div class="kicker"><span class="n">6</span><span>מעגלים וזכויות</span></div>
     <h2 class="split-words">מצפן <em>השיתוף שלנו</em></h2>
-    <div class="card fade" style="padding-block:10px">
-      <div class="compass" id="compassRows"></div>
-    </div>
-    <div class="who fade d2">
+    <div class="card fade" style="padding-block:8px"><div class="compass" id="compassRows"></div></div>
+    <div class="fade d2" style="margin-top:16px">
       <span class="flabel">מי מחליט? זה משתנה עם הגיל</span>
       <div class="whobar" id="whoBar">
-        <button type="button" data-v="young"><small>⁦4–7⁩</small><span>אתם מחליטים</span></button>
-        <button type="button" data-v="elem"><small>⁦8–11⁩</small><span>מחליטים יחד</span></button>
-        <button type="button" data-v="teen"><small>⁦12+⁩</small><span>הוא מחליט, אתם מייעצים</span></button>
+        <button type="button" data-v="young"><small>4–7</small><span>אתם מחליטים</span></button>
+        <button type="button" data-v="elem"><small>8–11</small><span>מחליטים יחד</span></button>
+        <button type="button" data-v="teen"><small>12+</small><span>הוא מחליט, אתם מייעצים</span></button>
       </div>
     </div>
     <div class="agree fade d3" aria-live="polite"><h4>ההסכם שלנו · נכנס גם להדפסה</h4><p id="agreeText"></p></div>
   </div>
+  <figure class="art" data-art="compass" aria-hidden="true"></figure>
 </section>
 
-<section class="scene wide" id="answers" data-world="rings" data-wstate="dim" data-theme="paper" data-acc="#C42D6F" data-ch="6">
+<section class="scene wide" id="answers" data-world="rings" data-wstate="dim" data-theme="sky" data-acc="#2B7BB0" data-ch="6">
   <div class="col">
-    <div class="kicker"><span class="n">06</span><span>מעגלים וזכויות</span></div>
+    <div class="kicker"><span class="n">6</span><span>מעגלים וזכויות</span></div>
     <h2 class="split-words">שלוש תשובות <em>שהילד יכול לבחור</em></h2>
     <div class="ask fade" id="askLine"></div>
     <div class="answers fade d2" id="answerCards"></div>
@@ -790,10 +832,10 @@ footer{position:relative;z-index:2;padding:30px clamp(18px,6vw,96px) 40px;font-s
   </div>
 </section>
 
-<!-- ===== TALKBACK ===== -->
-<section class="scene wide" id="talk" data-world="ripples" data-wstate="dim" data-theme="paper" data-acc="#2A55E5" data-ch="7">
+<!-- TALKBACK -->
+<section class="scene wide" id="talk" data-world="ripples" data-wstate="dim" data-theme="mint" data-acc="#2A7D60" data-ch="7">
   <div class="col">
-    <div class="kicker"><span class="n">*</span><span>מקום לשתף</span></div>
+    <div class="kicker"><span class="n">♡</span><span>מקום לשתף</span></div>
     <h2 class="split-words">מה <em>אתם</em> חושבים?</h2>
     <div class="talk fade">
       <div class="card">
@@ -814,14 +856,14 @@ footer{position:relative;z-index:2;padding:30px clamp(18px,6vw,96px) 40px;font-s
   </div>
 </section>
 
-<!-- ===== CLOSING ===== -->
-<section class="scene split" id="closing" data-world="horizon" data-theme="ink" data-acc="#6FE3C1" data-ch="8">
+<!-- CLOSING -->
+<section class="scene split" id="closing" data-world="horizon" data-theme="sky" data-acc="#2B7BB0" data-ch="8">
   <div class="col">
-    <div class="kicker"><span class="n">*</span><span>להמשך הדרך</span></div>
+    <div class="kicker"><span class="n">♡</span><span>להמשך הדרך</span></div>
     <h2 class="split-words">אתם <em>העוגן</em> שלו</h2>
     <p class="lead fade">השיחה הזו היא תחילתו של סיפור, שהילד ימשיך לכתוב בעצמו.</p>
     <div class="btns fade d2">
-      <a class="btn solid" href="#studio">חזרה למפה של הילד</a>
+      <a class="btn solid" href="#studio">חזרה למפה ולספר</a>
       <button type="button" class="btn" id="bPrint2">הדפסת כל החומרים</button>
     </div>
     <div class="credit fade d3">
@@ -832,6 +874,7 @@ footer{position:relative;z-index:2;padding:30px clamp(18px,6vw,96px) 40px;font-s
       </div>
     </div>
   </div>
+  <figure class="art" data-art="closing" aria-hidden="true"></figure>
 </section>
 
 </main>
@@ -853,10 +896,9 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LRI = '⁦', PDI = '⁩';
 
-/* =========================================================
-   WORDS THAT SETTLE
-   ========================================================= */
+/* settle words */
 $$('.split-words').forEach(h => {
   let k = 0;
   const walk = node => {
@@ -876,335 +918,141 @@ $$('.split-words').forEach(h => {
 });
 
 /* =========================================================
-   THE WORLD — points that become a different world per scene
+   SCENE ILLUSTRATIONS — each scene shows what it talks about
    ========================================================= */
-const cv = $('#world'), ctx = cv.getContext('2d');
-const labelLayer = $('#labels');
-const MOBILE = () => innerWidth < 900;
-const N = innerWidth < 760 ? 1500 : 2600;
-const TAU = Math.PI * 2;
-const R1 = new Float32Array(N), R2 = new Float32Array(N), R3 = new Float32Array(N), R4 = new Float32Array(N);
-let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-for (let i = 0; i < N; i++) { R1[i] = rnd(); R2[i] = rnd(); R3[i] = rnd(); R4[i] = rnd(); }
-
-// display state
-const X = new Float32Array(N), Y = new Float32Array(N), Z = new Float32Array(N), E = new Float32Array(N), A = new Float32Array(N), S = new Float32Array(N);
-const fX = new Float32Array(N), fY = new Float32Array(N), fZ = new Float32Array(N), fE = new Float32Array(N), fA = new Float32Array(N), fS = new Float32Array(N);
-const o = new Float32Array(6);
-const st = { open: 0, openS: 0, age: -1, ageS: [0,0,0], station: 0, stS: [1,0,0,0], ring: 0, ringS: [1,0,0,0], react: 0, compass: [1,.6,.35,.12], compS: [1,.6,.35,.12], counts: [0,0,0,0], countS: [0,0,0,0], mode: '' };
-
-// move-then-rest clock: 6s period, moving 3.6s, at slow speed
-const tw = t => { const PER = 6, MOVE = 3.6, k = Math.floor(t / PER), r = t - k * PER; const p = Math.min(1, r / MOVE); const e = p < .5 ? 2*p*p : 1 - Math.pow(-2*p+2, 2)/2; return (k + e) * PER * .55; };
-
-function human(r1, r2, r3, x0, y0, h){
-  if (r1 < .17) { const a = r2*TAU, b = Math.acos(2*r3-1), r = .1*h; o[0] = x0 + r*Math.sin(b)*Math.cos(a); o[1] = y0 + .89*h + r*Math.cos(b); o[2] = r*Math.sin(b)*Math.sin(a); }
-  else if (r1 < .55) { const u = (r1-.17)/.38, a = r2*TAU, w = .115*h*(1 - .22*Math.abs(u-.8)); o[0] = x0 + Math.cos(a)*w*(.85+.15*r3); o[1] = y0 + (.46 + .31*u)*h; o[2] = Math.sin(a)*w*.55; }
-  else if (r1 < .8) { const sd = r2 < .5 ? -1 : 1, u = (r1-.55)/.25, a = r3*TAU, w = .036*h; o[0] = x0 + sd*.055*h + Math.cos(a)*w; o[1] = y0 + u*.47*h; o[2] = Math.sin(a)*w; }
-  else { const sd = r2 < .5 ? -1 : 1, u = (r1-.8)/.2, a = r3*TAU, w = .028*h; o[0] = x0 + sd*(.155*h + .05*h*u) + Math.cos(a)*w; o[1] = y0 + (.76 - .33*u)*h; o[2] = Math.sin(a)*w; }
-}
-const hide = () => { o[3] = 0; o[4] = 0; o[5] = 0; };
-const rotY = (a) => { const c = Math.cos(a), s = Math.sin(a), x = o[0], z = o[2]; o[0] = x*c + z*s; o[2] = -x*s + z*c; };
-const rotX = (a) => { const c = Math.cos(a), s = Math.sin(a), y = o[1], z = o[2]; o[1] = y*c - z*s; o[2] = y*s + z*c; };
-
-const W = {
-  // hero: a mind — a sphere of points with one path of its own running through it
-  minds: { dur: 2.8, fn(i, t){
-    const f = i / N;
-    if (R4[i] < .14) { // the path
-      const u = R1[i]; const a = u * TAU * 1.6;
-      o[0] = Math.cos(a) * (6.6 - 2*Math.sin(u*9)); o[1] = (u - .5) * 13 + Math.sin(a*2)*.6; o[2] = Math.sin(a) * (6.6 - 2*Math.sin(u*9));
-      o[3] = 1; o[4] = .95; o[5] = 1.25;
-    } else {
-      const y = 1 - 2*f, r = Math.sqrt(1 - y*y), ph = i * 2.39996;
-      const rr = 7.4 + (R2[i]-.5)*.5;
-      o[0] = Math.cos(ph)*r*rr; o[1] = y*rr; o[2] = Math.sin(ph)*r*rr;
-      o[3] = 0; o[4] = .26 + .45*R3[i]; o[5] = .85;
-    }
-    rotX(.32); rotY(tw(t) * .09);
-  }},
-  // feelings: a surface that breathes, slowly
-  breath: { dur: 3.2, fn(i, t){
-    const cols = 65, rows = Math.ceil(N / cols), gx = i % cols, gz = Math.floor(i / cols);
-    const x = (gx/(cols-1) - .5) * 30, z = (gz/(rows-1) - .5) * 20;
-    const br = REDUCED ? .5 : .5 - .5*Math.cos(TAU * t / 9);
-    let amp = .7 + 1.3*br, y;
-    if (st.mode === 'split') { // two rhythms: far future (restless) / near present (calm)
-      const far = x < 0; y = far ? Math.sin(x*.9 + t*.6)*Math.cos(z*.55)*1.5 : Math.sin(x*.28 + 1)*Math.cos(z*.18)*.55*amp;
-      o[0] = x; o[1] = y; o[2] = z; rotX(1.0); o[1] -= 1;
-      o[3] = far ? 0 : .9; o[4] = far ? .35 : .75; o[5] = .9; return;
-    }
-    y = Math.sin(x*.32 + .6) * Math.cos(z*.22) * amp;
-    o[0] = x; o[1] = y; o[2] = z; rotX(1.0); o[1] -= 1;
-    o[3] = Math.max(0, y/(amp+.01)) * .9; o[4] = .3 + .5*Math.max(0, y/(amp+.01)); o[5] = .9;
-  }},
-  // why tell: parent and child, a wall between them that becomes a bridge
-  wall: { dur: 3.0, fn(i, t){
-    const r = R4[i], op = st.openS;
-    if (r < .3) { human(R1[i], R2[i], R3[i], -7.2, -6.2, 10); o[3] = 0; o[4] = .75; o[5] = 1; }
-    else if (r < .48) { human(R1[i], R2[i], R3[i], 6.6, -6.2, 6.2); o[3] = 0; o[4] = .75; o[5] = 1; }
-    else if (r < .93) {
-      const u = R1[i], v = R2[i];
-      const wx = (R3[i]-.5)*.7, wy = -6.2 + v*12, wz = (u-.5)*7;          // wall
-      const bx = -5.2 + u*10.8, by = -1.2 + Math.sin(Math.PI*u)*3.2 + (v-.5)*.35, bz = (R3[i]-.5)*1.4; // bridge
-      o[0] = wx + (bx-wx)*op; o[1] = wy + (by-wy)*op; o[2] = wz + (bz-wz)*op;
-      o[3] = op; o[4] = .5 + .4*op; o[5] = 1;
-    } else { const a = R1[i]*TAU, rr = 2 + R2[i]*12; o[0] = Math.cos(a)*rr*.9; o[1] = -6.4; o[2] = Math.sin(a)*rr*.35; o[3] = 0; o[4] = .18; o[5] = .7; }
-    rotY(-.25 + Math.sin(tw(t)*.05)*.04);
-  }},
-  // ages: three figures growing — 4, 9, 15
-  growth: { dur: 3.4, fn(i, t){
-    const r = R4[i]; const k = r < .27 ? 0 : r < .6 ? 1 : 2;
-    const H = [4.6, 7.4, 10.4], XX = [7.4, 0, -7.6];
-    human(R1[i], R2[i], R3[i], XX[k], -6.4, H[k]);
-    const on = st.ageS[k];
-    o[3] = on; o[4] = .45 + .5*Math.max(on, st.age < 0 ? .5 : 0); o[5] = 1 + .25*on;
-    rotY(Math.sin(tw(t)*.05)*.05);
-  }},
-  // studio: four constellations — they grow with what you choose
-  constellation: { dur: 2.6, fn(i, t){
-    const q = i % 4, c = st.countS[q];
-    const C = [[6,4],[-6,4],[6,-4],[-6,-4]][q];
-    const rr = (1.2 + c*.55) * Math.sqrt(R1[i]) * 1.6;
-    const a = R2[i]*TAU + tw(t)*.04;
-    o[0] = C[0] + Math.cos(a)*rr; o[1] = C[1] + Math.sin(a)*rr*.8; o[2] = (R3[i]-.5)*2;
-    const lit = R3[i] < Math.min(1, c/6);
-    o[3] = lit ? 1 : 0; o[4] = lit ? .9 : .28; o[5] = lit ? 1.3 : .8;
-  }},
-  // setting: a window — two figures in a quiet, lit room
-  room: { dur: 3.6, fn(i, t){
-    const r = R4[i];
-    if (r < .34) { // frame
-      const p = R1[i] * 4, w = 10.5, h = 7.2; let x, y;
-      if (p < 1) { x = -w + 2*w*p; y = h; } else if (p < 2) { x = w; y = h - 2*h*(p-1); } else if (p < 3) { x = w - 2*w*(p-2); y = -h; } else { x = -w; y = -h + 2*h*(p-3); }
-      o[0] = x + (R2[i]-.5)*.25; o[1] = y + (R3[i]-.5)*.25; o[2] = 0; o[3] = 0; o[4] = .5; o[5] = .9;
-    } else if (r < .62) { human(R1[i], R2[i], R3[i], -3.2, -6.8, 9.2); o[3] = 0; o[4] = .8; o[5] = 1; }
-    else if (r < .82) { human(R1[i], R2[i], R3[i], 3.4, -6.8, 6.0); o[3] = 0; o[4] = .8; o[5] = 1; }
-    else { const a = R1[i]*TAU, rr = Math.pow(R2[i], .7) * 3.4; const br = REDUCED ? 0 : Math.sin(t*.5)*.1;
-      o[0] = 6.4 + Math.cos(a)*rr; o[1] = 3.8 + Math.sin(a)*rr; o[2] = -1; o[3] = 1; o[4] = (.65 - rr*.12 + br); o[5] = 1.1; }
-    if (st.mode === 'dim') { o[4] *= .9; }
-    rotY(.18);
-  }},
-  // conversation: a path with four stations
-  path: { dur: 3.0, fn(i, t){
-    const r = R4[i];
-    const P = u => [9 - u*18, -3 + Math.sin(u*Math.PI*1.4)*4.5, 4 - u*10];
-    if (r < .6) { const u = R1[i], p = P(u); o[0] = p[0] + (R2[i]-.5)*1.4; o[1] = p[1] + (R3[i]-.5)*.25; o[2] = p[2] + (R2[i]-.5)*.6; o[3] = 0; o[4] = .38; o[5] = .8; }
-    else { const k = Math.floor((r-.6)/.1); const p = P([.06,.36,.64,.94][k]); const on = st.stS[k];
-      const a = R1[i]*TAU, b = Math.acos(2*R2[i]-1), rr = (.9 + .5*on) * Math.cbrt(R3[i]);
-      o[0] = p[0] + rr*Math.sin(b)*Math.cos(a); o[1] = p[1] + 1.2 + rr*Math.cos(b); o[2] = p[2] + rr*Math.sin(b)*Math.sin(a);
-      o[3] = on; o[4] = .5 + .5*on; o[5] = 1 + .4*on; }
-    rotY(-.2);
-  }},
-  // reactions: ripples — each reaction has its own rhythm
-  ripples: { dur: 3.0, fn(i, t){
-    const speeds = [.25, .9, .6, .45, .7, .35], sp = speeds[st.react] || .4;
-    const k = i % 14, maxR = 13;
-    const tt = REDUCED ? 0 : t;
-    const rr = ((tt*sp*1.6 + k*(maxR/14)) % maxR);
-    const a = R1[i]*TAU;
-    const wob = st.react === 1 ? Math.sin(a*5 + tt)*.35 : st.react === 2 ? Math.sin(a*3 + tt*.7)*.25 : 0;
-    o[0] = Math.cos(a)*(rr+wob); o[2] = Math.sin(a)*(rr+wob); o[1] = Math.sin(rr*.8 - tt*sp)*.35*(1 - rr/maxR);
-    rotX(1.05); o[1] -= .5;
-    const fresh = 1 - rr/maxR;
-    o[3] = fresh > .72 ? 1 : 0; o[4] = .12 + .75*fresh; o[5] = .9;
-    if (st.mode === 'dim') o[4] *= .8;
-  }},
-  // circles: the child at the centre, four rings
-  rings: { dur: 3.2, fn(i, t){
-    const r = R4[i];
-    if (r < .13) { human(R1[i], R2[i], R3[i], 0, -1.6, 3.6); rotX(-.15); o[3] = 1; o[4] = .95; o[5] = 1.05; return; }
-    const RAD = [3.6, 6.1, 8.6, 11.1], share = [.12, .19, .26, .43];
-    let u = (r - .13)/.87, k = 0, acc = 0; for (; k < 3; k++) { if (u < acc + share[k]) break; acc += share[k]; }
-    const a = R1[i]*TAU + (REDUCED ? 0 : tw(t)*.015*(k%2 ? -1 : 1));
-    const rad = RAD[k] + (R2[i]-.5)*.3;
-    o[0] = Math.cos(a)*rad; o[2] = Math.sin(a)*rad; o[1] = (R3[i]-.5)*.2;
-    rotX(1.12); o[1] -= .2;
-    if (st.mode === 'compass') {
-      const v = st.compS[k];
-      const gap = v < .9 && v > .2 && (Math.floor(a / TAU * 48) % 2 === 0); // dashed = partial
-      o[3] = v > .9 ? 1 : 0; o[4] = gap ? .04 : .12 + .8*v; o[5] = 1;
-    } else if (st.mode === 'plain' || st.mode === 'dim') { o[3] = 0; o[4] = .55 - k*.06; o[5] = .95; }
-    else { const on = st.ringS[k]; o[3] = on; o[4] = .3 + .65*on; o[5] = 1 + .3*on; }
-  }},
-  // closing: lines to a horizon, and a light there
-  horizon: { dur: 3.6, fn(i, t){
-    const r = R4[i];
-    if (r < .8) { const k = i % 11, lane = (k - 5) * 2.1; const tt = REDUCED ? 0 : tw(t)*.4;
-      const d = ((R1[i]*60 + tt) % 60); const z = 12 - d;
-      o[0] = lane * (1 - d/70); o[1] = -6.5 + d*.09; o[2] = z;
-      o[3] = 0; o[4] = .65 * (1 - d/66); o[5] = .9; }
-    else { const a = Math.PI * R1[i], rr = 3.4 + (R2[i]-.5)*.4 * (R3[i] < .5 ? 1 : 6);
-      o[0] = Math.cos(a)*rr; o[1] = -1.1 + Math.sin(a)*rr; o[2] = -48; o[3] = 1; o[4] = R3[i] < .5 ? .95 : .25; o[5] = 1.2; }
-  }}
+const st = { open: 0, age: -1, station: 0, ring: 0, react: 0, compass: [1,.6,.35,.12], counts: [0,0,0,0], conn: 0, mode: '' };
+let artsReady = false;
+function buildLabels(){ if (artsReady) renderArts(); }
+const AD1 = { skin: '#F3D3B8', hairC: '#4A3A33', hair: 'long', shirt: '#BBAEF0', pants: '#7C86A8' };
+const AD2 = { skin: '#D9A67E', hairC: '#2E2A2A', hair: 'short', shirt: '#9AD8BE', pants: '#6E7FA8' };
+const KID = { skin: '#FBE3D0', hairC: '#6B4A3A', hair: 'short', shirt: '#8EC5E6', pants: '#6E7FA8' };
+const pp = (base, x, feet, s, pose, extra) => kidSVG(x, feet, s, Object.assign({}, base, { pose: pose || 'stand' }, extra || {}));
+const spark = (x, y, r, c) => `<path transform="translate(${x} ${y})" d="M0 -${r} Q1.5 -1.5 ${r} 0 Q1.5 1.5 0 ${r} Q-1.5 1.5 -${r} 0 Q-1.5 -1.5 0 -${r}Z" fill="${c}"/>`;
+const blob = (c1, c2, c3) => `<path d="M70 130 C 100 40, 260 14, 370 52 C 480 92, 515 205, 475 305 C 435 405, 265 432, 152 402 C 40 372, 36 214, 70 130 Z" fill="${c1}"/><circle cx="440" cy="78" r="38" fill="${c2}" opacity=".75"/><circle cx="78" cy="378" r="28" fill="${c3}" opacity=".7"/>` + spark(110, 70, 9, '#fff') + spark(455, 250, 7, '#fff') + spark(400, 385, 6, '#fff');
+const txt = (x, y, s, c, t, w) => `<text x="${x}" y="${y}" font-family="Fredoka, Rubik, sans-serif" font-size="${s}" font-weight="${w || 600}" fill="${c}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+const bub = (x, y, w, h, inner, tail) => `<g><rect x="${x - w/2}" y="${y - h/2}" width="${w}" height="${h}" rx="${h/2}" fill="#fff"/>${tail ? `<path d="M${x + tail[0]} ${y + h/2 - 4} l${tail[1]} 20 l${tail[2]} -18z" fill="#fff"/>` : ''}${inner}</g>`;
+const couch = (x, y, w, c, c2) => ({ back: `<rect x="${x}" y="${y}" width="${w}" height="95" rx="34" fill="${c}"/>`, front: `<rect x="${x - 14}" y="${y + 74}" width="${w + 28}" height="62" rx="26" fill="${c2}"/><rect x="${x - 26}" y="${y + 50}" width="40" height="86" rx="20" fill="${c}"/><rect x="${x + w - 14}" y="${y + 50}" width="40" height="86" rx="20" fill="${c}"/><rect x="${x + 6}" y="${y + 134}" width="10" height="18" rx="4" fill="${c}"/><rect x="${x + w - 16}" y="${y + 134}" width="10" height="18" rx="4" fill="${c}"/>` });
+const icon = {
+  rain: (x, y) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="-4" rx="18" ry="11" fill="#8EC5E6"/><ellipse cx="-10" cy="0" rx="10" ry="8" fill="#8EC5E6"/><path d="M-8 12 v6 M0 12 v8 M8 12 v6" stroke="#8EC5E6" stroke-width="3" stroke-linecap="round"/></g>`,
+  sun: (x, y, c) => `<g transform="translate(${x} ${y})"><circle r="11" fill="${c || '#F5CF7E'}"/>${[0,45,90,135,180,225,270,315].map(a => `<line x1="${Math.cos(a*Math.PI/180)*15}" y1="${Math.sin(a*Math.PI/180)*15}" x2="${Math.cos(a*Math.PI/180)*20}" y2="${Math.sin(a*Math.PI/180)*20}" stroke="${c || '#F5CF7E'}" stroke-width="3" stroke-linecap="round"/>`).join('')}</g>`,
+  bolt: (x, y, c) => `<path transform="translate(${x} ${y})" d="M3 -16 L-9 3 L0 3 L-4 17 L10 -3 L1 -3 Z" fill="${c || '#F5CF7E'}"/>`,
+  drop: (x, y, c) => `<path transform="translate(${x} ${y})" d="M0 -15 C 8 -4, 11 2, 11 6 a11 11 0 0 1 -22 0 C -11 2, -8 -4, 0 -15Z" fill="${c || '#8EC5E6'}"/>`,
+  dots: (x, y, c) => [ -12, 0, 12 ].map(d => `<circle cx="${x + d}" cy="${y}" r="4" fill="${c || '#BBAEF0'}"/>`).join(''),
+  speaker: (x, y) => `<g transform="translate(${x} ${y})"><rect x="-16" y="-24" width="32" height="48" rx="9" fill="#BBAEF0"/><circle cy="-9" r="6" fill="#fff"/><circle cy="9" r="9" fill="#fff"/>${[0,1].map(k => `<path d="M${-26 - k*12} ${-16 - k*6} q-${10 + k*6} ${16 + k*6} 0 ${32 + k*12}" stroke="#8EC5E6" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')}</g>`,
+  paper: (x, y) => `<g transform="translate(${x} ${y})"><rect x="-20" y="-26" width="40" height="52" rx="6" fill="#fff" stroke="#F2A7BC" stroke-width="3"/><path d="M-11 -12 h22 M-11 -2 h22 M-11 8 h14" stroke="#F2A7BC" stroke-width="3" stroke-linecap="round"/></g>`,
+  chair: (x, y) => `<g transform="translate(${x} ${y})"><rect x="-18" y="-28" width="36" height="30" rx="8" fill="#F5CF7E"/><rect x="-22" y="0" width="44" height="10" rx="5" fill="#E9B85C"/><path d="M-16 10 v18 M16 10 v18" stroke="#E9B85C" stroke-width="5" stroke-linecap="round"/>${txt(0, -13, 20, '#fff', '?')}</g>`,
+  bulb: (x, y, c) => `<g transform="translate(${x} ${y})"><circle r="22" fill="${c || '#F5CF7E'}"/><rect x="-9" y="18" width="18" height="12" rx="4" fill="#C9B79A"/>${[-60,-30,0,30,60].map(a => { const r = (a - 90)*Math.PI/180; return `<line x1="${Math.cos(r)*30}" y1="${Math.sin(r)*30}" x2="${Math.cos(r)*40}" y2="${Math.sin(r)*40}" stroke="${c || '#F5CF7E'}" stroke-width="4" stroke-linecap="round"/>`; }).join('')}</g>`,
+  house: (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M-18 -2 L0 -18 L18 -2 V16 H-18Z" fill="${c}"/><rect x="-5" y="4" width="10" height="12" rx="2" fill="#fff"/></g>`,
+  school: (x, y, c) => `<g transform="translate(${x} ${y})"><rect x="-20" y="-8" width="40" height="24" rx="3" fill="${c}"/><path d="M-24 -8 L0 -22 L24 -8Z" fill="${c}"/><rect x="-4" y="4" width="8" height="12" fill="#fff"/><rect x="-14" y="-2" width="6" height="6" fill="#fff"/><rect x="8" y="-2" width="6" height="6" fill="#fff"/></g>`,
+  friends: (x, y, c) => `<g transform="translate(${x} ${y})"><circle cx="-9" cy="-8" r="7" fill="${c}"/><circle cx="9" cy="-8" r="7" fill="${c}"/><rect x="-18" y="1" width="16" height="16" rx="7" fill="${c}"/><rect x="2" y="1" width="16" height="16" rx="7" fill="${c}"/></g>`,
+  office: (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M-22 -6 L0 -20 L22 -6Z" fill="${c}"/><rect x="-20" y="-4" width="40" height="4" fill="${c}"/><path d="M-14 2 v12 M-5 2 v12 M5 2 v12 M14 2 v12" stroke="${c}" stroke-width="5"/><rect x="-22" y="14" width="44" height="5" fill="${c}"/></g>`
 };
+const svgWrap = inner => `<svg viewBox="0 0 520 440" role="img" aria-hidden="true">${inner}</svg>`;
+const sceneAcc = id => (document.getElementById(id) || document.body).dataset.acc || '#2B7BB0';
 
-// world labels: anchored to 3D positions
-const LABELS = {
-  wall: () => [['הורה', -7.2, 5.2, 0, st.open], ['ילד', 6.6, 1.4, 0, st.open], [st.open ? 'גשר' : 'קיר', 0, st.open ? 3.2 : 6.8, 0, 1]],
-  growth: () => [['4', 7.4, -7.6, 0, st.age===0], ['9', 0, -7.6, 0, st.age===1], ['15', -7.6, -7.6, 0, st.age===2]].map(l => (l.push('num'), l)),
-  path: () => ['01','02','03','04'].map((n, k) => { const u = [.06,.36,.64,.94][k]; return [n, 9 - u*18, -3 + Math.sin(u*Math.PI*1.4)*4.5 + 3.1, 4 - u*10, st.station===k, 'num', () => setStation(k)]; }),
-  rings: () => st.mode === 'compass' ? COMP_ROWS.map((c, k) => [c.short, 0, 0, -[3.6,6.1,8.6,11.1][k], COMP[c.id] === 'open', '', null, true])
-         : st.mode === 'dim' ? [] :
-         RINGS.map((rg, k) => [rg.short, 0, 0, -[3.6,6.1,8.6,11.1][k], st.mode !== 'plain' && st.ring === k, st.mode === 'plain' ? '' : 'btn', st.mode === 'plain' ? null : () => setRing(k), true]),
+const ARTS = {
+  hero: () => { const c = couch(120, 228, 280, '#C9BEF2', '#B5A7EC');
+    return svgWrap(blob('#DDEEFA', '#F2A7BC', '#F5CF7E') + `<rect x="402" y="120" width="6" height="190" rx="3" fill="#C9B79A"/><path d="M378 120 h54 l-12 -38 h-30z" fill="#F5CF7E"/><circle cx="405" cy="135" r="40" fill="#F5CF7E" opacity=".2"/>`
+      + `<rect x="54" y="300" width="40" height="50" rx="10" fill="#F2A7BC"/><path d="M74 300 C 54 260, 60 240, 74 228 C 88 240, 94 260, 74 300Z" fill="#9AD8BE"/><path d="M74 300 C 98 268, 112 262, 120 262 C 116 282, 98 296, 74 300Z" fill="#7FCBA9"/>`
+      + c.back + pp(AD1, 205, 348, 1.25, 'stand') + pp(KID, 318, 348, .92, 'stand') + c.front
+      + bub(170, 92, 86, 54, heart(170, 92, 1.3, '#F2A7BC'), [10, -4, 18]) + bub(345, 140, 60, 46, txt(345, 140, 26, '#8F7FE0', '?'), [-12, -2, 14])); },
+  feel: () => svgWrap(blob('#E9E4FB', '#F5CF7E', '#F2A7BC') + pp(AD1, 260, 410, 1.45, 'heart')
+      + bub(110, 120, 70, 70, icon.rain(110, 118)) + bub(170, 50, 58, 58, txt(170, 50, 30, '#E9B85C', '?')) + bub(350, 50, 58, 58, heart(350, 52, 1.2, '#F2A7BC')) + bub(420, 130, 70, 70, icon.sun(420, 130)) + bub(445, 230, 56, 56, icon.dots(445, 230, '#8F7FE0'))),
+  secret: () => { const open = st.open, a = sceneAcc('secret');
+    let g = blob(open ? '#FCE6EC' : '#EEE7EA', '#F5CF7E', '#BBAEF0') + pp(AD1, 130, 400, 1.3, open ? 'open' : 'stand') + pp(KID, 395, 400, .92, open ? 'open' : 'stand');
+    if (!open) { let b = ''; for (let r = 0; r < 9; r++) for (let c = 0; c < 2; c++) b += `<rect x="${236 + c*26 + (r%2 ? -13 : 0)}" y="${150 + r*27}" width="24" height="24" rx="5" fill="${['#E7C3CF','#DDB4C2'][(r+c)%2]}"/>`;
+      g += `<clipPath id="wallc"><rect x="236" y="150" width="50" height="246"/></clipPath><g clip-path="url(#wallc)">${b}</g>` + icon.rain(395, 210); }
+    else { let pl = ''; for (let k = 0; k <= 12; k++) { const u = k/12, x = 175 + u*175, y = 255 - Math.sin(Math.PI*u)*90; pl += `<rect x="${x - 9}" y="${y - 5}" width="18" height="10" rx="4" fill="${['#F2A7BC','#F5CF7E','#9AD8BE','#8EC5E6','#BBAEF0'][k%5]}" transform="rotate(${(Math.cos(Math.PI*u)*-30).toFixed(0)} ${x} ${y})"/>`; }
+      g += pl + heart(262, 130, 1.6, a) + icon.sun(400, 200); }
+    return svgWrap(g); },
+  ages: () => { const a = sceneAcc('ages'); const K = [[400, .74, '4', '#F5CF7E'], [270, .98, '9', '#9AD8BE'], [130, 1.24, '15', '#BBAEF0']];
+    return svgWrap(blob('#FCF3E0', '#F2A7BC', '#8EC5E6') + K.map((k, i) => (st.age === i ? `<ellipse cx="${k[0]}" cy="${398 - 78*k[1]}" rx="${62*k[1]}" ry="${92*k[1]}" fill="${a}" opacity=".14"/>` : '') + pp(Object.assign({}, KID, { shirt: k[3], hair: i === 2 ? 'long' : i === 1 ? 'curly' : 'short', hairC: ['#6B4A3A','#2E2A2A','#B07A4E'][i] }), k[0], 400, k[1], i === 0 ? 'wave' : 'stand')
+      + `<circle cx="${k[0]}" cy="420" r="17" fill="${st.age === i ? a : '#fff'}"/>` + txt(k[0], 421, 17, st.age === i ? '#fff' : '#56677A', k[2])).join('')); },
+  who: () => { const c = couch(80, 230, 360, '#9AD8BE', '#84CCAE');
+    return svgWrap(blob('#E6F6EF', '#F2A7BC', '#BBAEF0') + c.back + pp(AD1, 150, 350, 1.25) + pp(AD2, 372, 350, 1.25) + pp(KID, 262, 350, .9, 'open') + c.front + heart(262, 112, 1.8, '#F2A7BC') + spark(220, 86, 8, '#F5CF7E') + spark(310, 82, 8, '#F5CF7E')); },
+  setting: () => { const c = couch(150, 238, 240, '#BBAEF0', '#A99BEA');
+    return svgWrap(blob('#E6F6EF', '#F5CF7E', '#8EC5E6') + `<rect x="74" y="70" width="120" height="110" rx="16" fill="#fff"/><rect x="82" y="78" width="104" height="94" rx="10" fill="#CFE6F7"/><path d="M134 78 v94 M82 125 h104" stroke="#fff" stroke-width="6"/><path d="M66 64 q20 60 4 128" stroke="#F2A7BC" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M202 64 q-20 60 -4 128" stroke="#F2A7BC" stroke-width="16" fill="none" stroke-linecap="round"/>`
+      + `<circle cx="440" cy="150" r="70" fill="#F5CF7E" opacity=".22"/><rect x="437" y="140" width="6" height="190" rx="3" fill="#C9B79A"/><path d="M410 140 h60 l-12 -40 h-36z" fill="#F5CF7E"/>`
+      + `<ellipse cx="270" cy="402" rx="200" ry="22" fill="#F2A7BC" opacity=".35"/>` + c.back + c.front
+      + `<rect x="230" y="370" width="90" height="10" rx="5" fill="#E9B85C"/><rect x="238" y="380" width="8" height="24" rx="3" fill="#E9B85C"/><rect x="304" y="380" width="8" height="24" rx="3" fill="#E9B85C"/><rect x="246" y="356" width="40" height="14" rx="3" fill="#8EC5E6"/><rect x="292" y="350" width="16" height="20" rx="5" fill="#fff"/>`
+      + `<rect x="40" y="320" width="36" height="46" rx="10" fill="#F2A7BC"/><path d="M58 320 C 40 284, 46 266, 58 254 C 70 266, 76 284, 58 320Z" fill="#9AD8BE"/>`); },
+  steps: () => { const a = sceneAcc('steps'); const P = [[420, 360], [330, 270], [210, 300], [110, 190]];
+    let g = blob('#E6F6EF', '#F5CF7E', '#F2A7BC') + `<path d="M470 410 C 380 400, 300 300, 320 270 S 160 330, 200 290 S 60 230, 90 160" stroke="#fff" stroke-width="44" fill="none" stroke-linecap="round" opacity=".9"/>`;
+    P.forEach((p, k) => { g += `<ellipse cx="${p[0]}" cy="${p[1]}" rx="34" ry="18" fill="${st.station === k ? a : ['#9AD8BE','#8EC5E6','#BBAEF0','#F2A7BC'][k]}"/>` + txt(p[0], p[1], 18, '#fff', k + 1); });
+    const cp = P[st.station];
+    g += pp(KID, cp[0] + 4, cp[1] - 6, .62, 'wave') + pp(AD1, cp[0] + (st.station % 2 ? -60 : 60), cp[1] - 2, .84, 'stand');
+    return svgWrap(g); },
+  words: () => svgWrap(blob('#E6F6EF', '#8EC5E6', '#F5CF7E') + pp(AD2, 160, 440, 1.32, 'stand') + `<rect x="80" y="384" width="170" height="70" rx="30" fill="#F2A7BC"/>` + pp(KID, 360, 400, 1, 'stand')
+      + bub(258, 150, 92, 56, icon.dots(258, 150, '#2A7D60'), [-20, -6, 14]) + spark(330, 90, 9, '#F5CF7E') + `<path d="M206 214 h104" stroke="#2A7D60" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`),
+  reactions: () => { const a = sceneAcc('reactions');
+    const I = [k => icon.dots(0, 0, k), k => icon.bolt(0, 0, k), k => icon.drop(0, 0, k), k => icon.sun(0, 0, k), k => txt(0, 0, 30, k, '?'), k => txt(0, 0, 28, k, '!'), k => `<circle cx="-7" cy="-2" r="7" fill="${k}"/><circle cx="9" cy="-2" r="7" fill="${k}"/>`];
+    let g = blob('#DDEEFA', '#F2A7BC', '#9AD8BE') + pp(KID, 260, 390, 1.15, st.react === 3 ? 'open' : st.react === 2 ? 'calm' : 'stand');
+    I.forEach((f, k) => { const ang = (-160 + k * 23.3) * Math.PI / 180, x = 260 + Math.cos(ang) * 190, y = 220 + Math.sin(ang) * 150, on = st.react === k, r = on ? 36 : 27;
+      g += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${on ? `stroke="${a}" stroke-width="4"` : ''}/><g transform="translate(${x} ${y}) scale(${on ? 1.2 : .9})">${f(on ? a : ['#BBAEF0','#F5CF7E','#8EC5E6','#F5CF7E','#8F7FE0','#F2A7BC','#9AD8BE'][k])}</g>`; });
+    return svgWrap(g); },
+  connect: () => { const a = sceneAcc('connect'), k = st.conn;
+    let g = blob(k === 1 ? '#E4E1EE' : '#EEEAFB', '#F5CF7E', '#9AD8BE');
+    if (k === 0) g += pp(KID, 260, 400, 1.05, 'stand') + icon.speaker(100, 160) + icon.paper(260, 70) + icon.chair(420, 160) + `<path d="M140 190 L205 235 M260 110 L260 150 M380 190 L315 235" stroke="${a}" stroke-width="4" stroke-dasharray="4 10" stroke-linecap="round" opacity=".7"/>`;
+    if (k === 1) { g += pp(KID, 260, 400, 1.05, 'stand') + `<ellipse cx="260" cy="120" rx="80" ry="40" fill="#A9A2C4"/><ellipse cx="215" cy="135" rx="45" ry="30" fill="#A9A2C4"/><ellipse cx="305" cy="138" rx="45" ry="28" fill="#A9A2C4"/>` + icon.bolt(240, 185) + icon.bolt(290, 180);
+      g += [0,1,2,3].map(i => `<path d="M${150 + i*70} ${300 - (i%2)*30} l12 -10 l-6 18 l14 -8" stroke="#A9A2C4" stroke-width="4" fill="none" stroke-linecap="round"/>`).join(''); }
+    if (k === 2) g += pp(AD1, 175, 440, 1.32, 'stand') + `<rect x="95" y="386" width="160" height="70" rx="30" fill="#BBAEF0"/>` + pp(KID, 345, 400, 1.02, 'calm') + heart(262, 190, 1.6, '#F2A7BC') + icon.sun(430, 90);
+    if (k === 3) g += pp(AD1, 175, 440, 1.32, 'stand') + `<rect x="95" y="386" width="160" height="70" rx="30" fill="#BBAEF0"/>` + pp(KID, 345, 400, 1.02, 'open') + icon.bulb(262, 100, '#F5CF7E')
+      + `<g transform="translate(90 120) scale(.75)">${icon.speaker(0, 0)}</g><g transform="translate(430 150) scale(.75)">${icon.paper(0, 0)}</g><g transform="translate(450 290) scale(.7)">${icon.chair(0, 0)}</g>`
+      + `<path d="M118 122 Q 180 90 232 100 M410 150 Q 340 120 292 108 M430 270 Q 380 180 290 118" stroke="${a}" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="1 9"/>`;
+    return svgWrap(g); },
+  privacy: () => svgWrap(blob('#FCE6EC', '#F5CF7E', '#9AD8BE') + `<g transform="translate(-70 20)"><path d="M330 150 L420 92 L510 150 V300 H330Z" fill="#fff" opacity=".9"/><path d="M318 156 L420 86 L522 156" stroke="#F2A7BC" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="398" y="226" width="44" height="74" rx="8" fill="#F5CF7E"/><circle cx="420" cy="263" r="26" fill="#F5CF7E" opacity=".35"/></g>`
+      + pp(KID, 210, 410, 1.25, 'heart') + `<rect x="160" y="300" width="100" height="76" rx="8" fill="#BBAEF0" transform="rotate(-4 210 338)"/><rect x="166" y="306" width="88" height="64" rx="6" fill="#fff" transform="rotate(-4 210 338)"/>` + `<text x="210" y="340" font-family="Fredoka, Rubik" font-size="15" font-weight="600" fill="#6A55C8" text-anchor="middle" direction="rtl" transform="rotate(-4 210 338)">הסיפור שלי</text>` + heart(210, 318, .7, '#F2A7BC')),
+  circles: () => { const a = sceneAcc('circles'), R = [62, 112, 160, 205], IC2 = [icon.house, icon.school, icon.friends, icon.office], ANG = [-50, -130, -20, -155];
+    let g = blob('#FCE6EC', '#BBAEF0', '#F5CF7E');
+    R.slice().reverse().forEach((r, j) => { const k = 3 - j, on = st.ring === k; g += `<circle cx="260" cy="225" r="${r}" fill="${on ? a : '#fff'}" fill-opacity="${on ? .1 : .55}" stroke="${on ? a : '#F2A7BC'}" stroke-width="${on ? 4 : 2}" ${on ? '' : 'stroke-dasharray="2 8" stroke-linecap="round"'}/>`; });
+    R.forEach((r, k) => { const t = ANG[k]*Math.PI/180, x = 260 + Math.cos(t)*r, y = 225 + Math.sin(t)*r, on = st.ring === k; g += `<circle cx="${x}" cy="${y}" r="${on ? 30 : 24}" fill="#fff"/>` + IC2[k](x, y, on ? a : '#C9A9B8'); });
+    return svgWrap(g + pp(KID, 260, 262, .55, 'open')); },
+  compass: () => { const a = sceneAcc('compass'), R = [62, 112, 160, 205], IC2 = [icon.house, icon.school, icon.friends, icon.friends], ANG = [-50, -130, -20, -155];
+    let g = blob('#DDEEFA', '#F2A7BC', '#9AD8BE');
+    R.slice().reverse().forEach((r, j) => { const k = 3 - j, v = st.compass[k]; const dash = v >= .9 ? '' : v >= .5 ? 'stroke-dasharray="14 8"' : v >= .3 ? 'stroke-dasharray="2 9" stroke-linecap="round"' : 'stroke-dasharray="1 16" stroke-linecap="round"';
+      g += `<circle cx="260" cy="225" r="${r}" fill="${a}" fill-opacity="${(v * .12).toFixed(2)}" stroke="${a}" stroke-opacity="${(.25 + v*.75).toFixed(2)}" stroke-width="${v >= .9 ? 4 : 3}" ${dash}/>`; });
+    R.forEach((r, k) => { const t = ANG[k]*Math.PI/180, x = 260 + Math.cos(t)*r, y = 225 + Math.sin(t)*r; g += `<circle cx="${x}" cy="${y}" r="24" fill="#fff" opacity="${(.4 + st.compass[k]*.6).toFixed(2)}"/>` + `<g opacity="${(.35 + st.compass[k]*.65).toFixed(2)}">${IC2[k](x, y, a)}</g>`; });
+    return svgWrap(g + pp(KID, 260, 262, .55, 'open')); },
+  closing: () => svgWrap(blob('#DDEEFA', '#F2A7BC', '#9AD8BE') + `<circle cx="260" cy="250" r="78" fill="#F5CF7E" opacity=".8"/><rect x="60" y="250" width="400" height="190" fill="#DDEEFA"/><path d="M60 250 H460" stroke="#fff" stroke-width="3"/>`
+      + `<path d="M245 252 L275 252 L340 440 L180 440Z" fill="#fff" opacity=".85"/>` + pp(AD2, 218, 420, 1.15, 'stand') + pp(KID, 300, 420, .85, 'stand') + `<circle cx="259" cy="314" r="7" fill="#D9A67E"/>`
+      + `<path d="M120 120 q10 -10 20 0 q10 -10 20 0" stroke="#8F7FE0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M380 96 q8 -8 16 0 q8 -8 16 0" stroke="#8F7FE0" stroke-width="3" fill="none" stroke-linecap="round"/>`)
 };
-
-let cur = null, curKey = '', trStart = 0, trDur = 0, clock = 0, alphaMul = 1, alphaTarget = 1, layoutWide = false;
-let inkRGB = [21,23,28], accRGB = [194,101,62];
-const camZ = 40;
-let Wd = 0, Hd = 0, dpr = 1, unit = 20, cx = 0, cy = 0, mx = 0, my = 0, mxs = 0, mys = 0;
-
-function resize(){
-  dpr = Math.min(2, devicePixelRatio || 1);
-  Wd = innerWidth; Hd = innerHeight;
-  cv.width = Wd * dpr; cv.height = Hd * dpr;
-  cv.style.width = Wd + 'px'; cv.style.height = Hd + 'px';
-}
-addEventListener('resize', resize); resize();
-addEventListener('pointermove', e => { mx = (e.clientX / Wd - .5); my = (e.clientY / Hd - .5); }, { passive: true });
-
-function setWorld(name, mode, wide){
-  const key = name;
-  layoutWide = wide;
-  if (name !== curKey) labelEls.forEach(e => e.classList.remove('show'));
-  st.mode = mode || '';
-  alphaTarget = (wide || MOBILE()) ? (MOBILE() ? .2 : .06) : 1;
-  const modeChanged = st._lastMode !== st.mode; st._lastMode = st.mode;
-  if (key === curKey) { if (modeChanged) { for (let i = 0; i < N; i++) { fX[i] = X[i]; fY[i] = Y[i]; fZ[i] = Z[i]; fE[i] = E[i]; fA[i] = A[i]; fS[i] = S[i]; } trStart = clock; trDur = REDUCED ? .001 : 1.8; } buildLabels(); return; }
-  for (let i = 0; i < N; i++) { fX[i] = X[i]; fY[i] = Y[i]; fZ[i] = Z[i]; fE[i] = E[i]; fA[i] = A[i]; fS[i] = S[i]; }
-  cur = W[name]; curKey = key; trStart = clock; trDur = REDUCED ? .001 : cur.dur;
-  buildLabels();
-}
-
-let labelEls = [], labelSig = '';
-function buildLabels(){
-  const def = LABELS[curKey];
-  const list = (def && !layoutWide && !MOBILE()) ? def() : [];
-  const sig = curKey + '|' + st.mode + '|' + list.map(l => l[0] + (l[4] ? 1 : 0)).join(',');
-  if (sig === labelSig) return;
-  const sameShape = labelEls.length === list.length && labelSig.split('|')[0] === curKey && labelSig.split('|')[1] === st.mode;
-  labelSig = sig;
-  if (sameShape) { list.forEach((l, k) => { const el = labelEls[k]; el.l = l; el.textContent = l[0]; el.classList.toggle('hot', !!l[4]); }); return; }
-  labelLayer.innerHTML = ''; labelEls = [];
-  list.forEach(l => {
-    const el = document.createElement(l[6] ? 'button' : 'span');
-    el.className = 'wl ' + (l[5] || ''); el.textContent = l[0]; el.l = l;
-    if (l[6]) { el.type = 'button'; el.addEventListener('click', () => el.l[6]()); el.tabIndex = -1; }
-    if (l[4]) el.classList.add('hot');
-    labelLayer.appendChild(el); labelEls.push(el);
-    setTimeout(() => el.classList.add('show'), REDUCED ? 0 : (trDur * 700));
-  });
-}
-
-function project(x, y, z){
-  // tiny parallax
-  const ay = mxs * .12, ax = mys * .06;
-  let c = Math.cos(ay), s = Math.sin(ay); let x1 = x*c + z*s, z1 = -x*s + z*c;
-  c = Math.cos(ax); s = Math.sin(ax); let y1 = y*c - z1*s, z2 = y*s + z1*c;
-  const k = camZ / (camZ - z2);
-  return [cx + x1*unit*k, cy - y1*unit*k, k];
-}
-
-const LEV = 7;
-const bx = new Float32Array(N), by = new Float32Array(N), bs = new Float32Array(N), bl = new Int8Array(N);
-let last = 0, running = true;
-document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) requestAnimationFrame(frame); });
-
-function frame(ts){
-  if (!running) return;
-  const dt = last ? Math.min(.05, (ts - last) / 1000) : .016; last = ts; clock += dt;
-  const t = clock;
-  // smooth state
-  const k = 1 - Math.pow(.02, dt);
-  st.openS += (st.open - st.openS) * k * .7;
-  for (let j = 0; j < 3; j++) st.ageS[j] += ((st.age === j ? 1 : 0) - st.ageS[j]) * k;
-  for (let j = 0; j < 4; j++) { st.stS[j] += ((st.station === j ? 1 : 0) - st.stS[j]) * k; st.ringS[j] += ((st.ring === j ? 1 : 0) - st.ringS[j]) * k; st.compS[j] += (st.compass[j] - st.compS[j]) * k; st.countS[j] += (st.counts[j] - st.countS[j]) * k; }
-  alphaMul += (alphaTarget - alphaMul) * k * .6;
-  mxs += (mx - mxs) * k * .3; mys += (my - mys) * k * .3;
-
-  const mob = MOBILE();
-  const wideish = layoutWide || mob;
-  unit = Math.min(wideish ? Wd : Wd * .5, Hd * 1.15) / (wideish ? 34 : 30);
-  if (mob) unit = Math.min(Wd, Hd) / 26;
-  cx = wideish ? Wd * .5 : Wd * .265; cy = Hd * (mob ? .42 : .52);
-
-  if (cur) {
-    const el = t - trStart; const inTr = el < trDur * 1.05;
-    for (let i = 0; i < N; i++) {
-      o[0] = o[1] = o[2] = 0; o[3] = 0; o[4] = 0; o[5] = 1;
-      cur.fn(i, t);
-      if (inTr) {
-        let p = (el / trDur - R4[i] * .35) / .65; p = p < 0 ? 0 : p > 1 ? 1 : p;
-        const e = p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3)/2;
-        X[i] = fX[i] + (o[0]-fX[i])*e; Y[i] = fY[i] + (o[1]-fY[i])*e; Z[i] = fZ[i] + (o[2]-fZ[i])*e;
-        E[i] = fE[i] + (o[3]-fE[i])*e; A[i] = fA[i] + (o[4]-fA[i])*e; S[i] = fS[i] + (o[5]-fS[i])*e;
-      } else { X[i] = o[0]; Y[i] = o[1]; Z[i] = o[2]; E[i] = o[3]; A[i] = o[4]; S[i] = o[5]; }
-    }
-  }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, Wd, Hd);
-  for (let i = 0; i < N; i++) {
-    const a = A[i] * alphaMul;
-    if (a < .02) { bl[i] = -1; continue; }
-    const p = project(X[i], Y[i], Z[i]);
-    bx[i] = p[0]; by[i] = p[1]; bs[i] = Math.max(.6, 1.55 * S[i] * p[2] * (mob ? .9 : 1));
-    const lv = Math.min(LEV - 1, Math.floor(a * LEV));
-    bl[i] = (E[i] > .5 ? LEV : 0) + lv;
-  }
-  for (let b = 0; b < LEV * 2; b++) {
-    const isAcc = b >= LEV, lv = b % LEV;
-    const c = isAcc ? accRGB : inkRGB;
-    ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${((lv + .7) / LEV).toFixed(3)})`;
-    ctx.beginPath();
-    let any = false;
-    for (let i = 0; i < N; i++) { if (bl[i] !== b) continue; const s = bs[i]; ctx.rect(bx[i] - s/2, by[i] - s/2, s, s); any = true; }
-    if (any) ctx.fill();
-  }
-  // labels
-  for (const el of labelEls) { const l = el.l; const p = project(l[1], l[2], l[3]);
-    let px = p[0], py = p[1];
-    if (l[7]) { // ring labels: placed at the front of the ring after tilt
-      const rad = -l[3]; const yy = -.2 - Math.sin(1.12) * rad * 1; const zz = Math.cos(1.12) * rad; const q = project(0, yy, zz); px = q[0]; py = q[1] + 2; }
-    el.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-50%)`; }
-  requestAnimationFrame(frame);
+function renderArts(){
+  $$('figure.art').forEach(f => { const fn = ARTS[f.dataset.art]; if (!fn) return; const html = fn(); if (f._last !== html) { f._last = html; f.innerHTML = html; } });
 }
 
 const hexRGB = h => { const n = parseInt(h.slice(1), 16); return [(n>>16)&255, (n>>8)&255, n&255]; };
 const lum = ([r,g,b]) => { const f = v => { v /= 255; return v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4); }; return .2126*f(r) + .7152*f(g) + .0722*f(b); };
-const THEME_INK = { paper: '#15171C', ink: '#E9E6DF', camel: '#1E1B17' };
-
-/* =========================================================
-   SCENES — theme, accent, world
-   ========================================================= */
+/* scenes */
 const scenes = $$('.scene');
 let activeScene = null;
+const enterHooks = {};
 function applyScene(sec){
   if (sec === activeScene) return;
+  if (enterHooks[sec.id]) enterHooks[sec.id]();
   activeScene = sec;
-  const theme = sec.dataset.theme, acc = sec.dataset.acc;
-  document.body.dataset.theme = theme;
+  const acc = sec.dataset.acc;
+  document.body.dataset.theme = sec.dataset.theme;
   const rgb = hexRGB(acc);
   document.documentElement.style.setProperty('--acc', acc);
-  document.documentElement.style.setProperty('--onacc', lum(rgb) > .35 ? '#111' : '#fff');
-  accRGB = rgb; inkRGB = hexRGB(THEME_INK[theme]);
+  document.documentElement.style.setProperty('--onacc', lum(rgb) > .4 ? '#111' : '#fff');
   sec.classList.add('seen');
-  setWorld(sec.dataset.world, sec.dataset.wstate || '', sec.classList.contains('wide'));
-  const ch = sec.dataset.ch;
-  $$('.chapters a').forEach(a => a.classList.toggle('on', a.dataset.ch === ch));
+  $$('.chapters a').forEach(a => a.classList.toggle('on', a.dataset.ch === sec.dataset.ch));
 }
 function onScroll(){
   const mid = innerHeight * .5;
   let best = scenes[0];
   for (const s of scenes) { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) { best = s; break; } }
   applyScene(best);
-  // reveal words for anything that has entered the view (even if not the active scene)
   for (const s of scenes) { const r = s.getBoundingClientRect(); if (r.top < innerHeight * .78) s.classList.add('seen'); }
   const h = document.documentElement; $('#progress').style.width = (100 * h.scrollTop / Math.max(1, h.scrollHeight - innerHeight)) + '%';
 }
 let ticking = false;
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); } }, { passive: true });
+const swapIn = el => { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); };
 
 /* =========================================================
-   01 FEELINGS
+   1 FEELINGS
    ========================================================= */
 const FEEL = [
   ['fear', 'פחד מהמילה ״אוטיזם״', 'הפחד מהמילה בא מאהבה', 'הרבה הורים חוששים שהמילה תסמן את הילד. אבל השוני כבר קיים בחיים שלו: בהפסקה, ברעש, במעברים. מילה מדויקת שנאמרת בשקט נותנת לו הסבר במקום ניחוש.', 'המילה לא יוצרת את הקושי. היא נותנת לו שם.'],
@@ -1212,13 +1060,14 @@ const FEEL = [
   ['grief', 'עצב', 'עצב ואהבה יכולים לחיות יחד', 'טבעי להתאבל על ציפיות שהשתנו. תנו לעצב מקום אצל מבוגרים, בזוגיות, עם חברים או בטיפול, כדי שבשיחה עם הילד תגיעו פנויים.', 'הפרידה ממה שדמיינתם מפנה מקום לילד שנמצא כאן.'],
   ['guilt', 'אשמה: ״חיכינו יותר מדי?״', 'לא איחרתם', 'קל להסתכל אחורה ולשאול ״למה לא קודם?״. פעלתם לפי מה שידעתם אז. בגיל 5 או בגיל 16, שיחה כנה היום בונה אמון.', 'אפשר לומר לילד: ״חיכינו כי רצינו למצוא את הדרך הנכונה לספר לך.״'],
   ['future', 'דאגה לעתיד', 'הדאגה לעתיד טבעית, והיא שלכם', 'צבא, זוגיות, עבודה: המחשבות רצות קדימה. הילד חי בהווה. הבנה עצמית עכשיו היא מה שבונה חוסן לעתיד.', 'בשיחה עם הילד נשארים בכאן ועכשיו.'],
-  ['relief', 'הקלה', 'גם הקלה היא תגובה לגיטימית', 'לפעמים אבחנה עושה סדר: דברים שבלבלו מקבלים הסבר, והאשמה נרגעת. הרוגע והסקרנות שלכם עוברים גם לילד.', '״בואו נכיר איך המוח שלך עובד״ היא הזמנה, לא בשורה רעה.'],
-  ['notready', 'אני עוד לא מוכנ/ה', 'אפשר לחכות. לא לנצח.', 'אם אתם עדיין מוצפים, קחו כמה שבועות להתייעץ ולהתארגן. עדיף שהילד ישמע את זה מכם, בזמן שבחרתם, ולא במקרה ממסמך, ממבוגר אחר או מחבר.', 'מי שאבחן את הילד, או השפ״ח, יכולים לעזור לתכנן את השיחה.']
+  ['relief', 'הקלה', 'גם הקלה היא תגובה לגיטימית', 'לפעמים אבחנה עושה סדר: דברים שבלבלו מקבלים הסבר, והאשמה נרגעת. הרוגע והסקרנות שלכם עוברים גם לילד.', '״בואו נכיר את הדרך שבה אתה רואה את העולם״ היא הזמנה, לא בשורה רעה.'],
+  ['notready', 'אני עוד לא מוכנ/ה', 'אפשר לחכות. לא לנצח.', 'אם אתם עדיין מוצפים, קחו כמה שבועות להתייעץ ולהתארגן. עדיף שהילד ישמע את זה מכם, בזמן שבחרתם, ולא במקרה ממסמך, ממבוגר אחר או מחבר.', 'מי שאבחן את הילד, או השפ״ח, יכולים לעזור לתכנן את השיחה.'],
+  ['disagree', 'אנחנו לא מסכימים ביננו', 'מותר להגיע לזה בקצב שונה', 'לפעמים הורה אחד מוכן לספר והשני עוד לא. שווה לעצור, להקשיב לפחד של השני, ולהגיע למסר משותף לפני השיחה.', 'הסכמה על מילים משותפות חשובה יותר ממהירות.']
 ];
 function renderFeel(id){
   const f = FEEL.find(x => x[0] === id);
   $$('#feelChips .chip').forEach(b => { const on = b.dataset.v === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const c = $('#feelCard'); c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
+  const c = $('#feelCard'); swapIn(c);
   c.innerHTML = `<p class="t">${f[2]}</p><p>${f[3]}</p><p class="note">${f[4]}</p>`;
 }
 $('#feelChips').innerHTML = FEEL.map(f => `<button type="button" class="chip" data-v="${f[0]}">${f[1]}</button>`).join('');
@@ -1226,166 +1075,180 @@ $$('#feelChips .chip').forEach(b => b.addEventListener('click', () => renderFeel
 renderFeel('fear');
 
 /* =========================================================
-   02 SECRET / OPEN · AGES
+   2 SECRET · AGES
    ========================================================= */
 const SECRET = [
   ['״לכולם קל בהפסקה, רק לי קשה. אמא מתלחשת בטלפון. כנראה שמשהו בי מקולקל.״', 'ילדים מרגישים את השוני גם בלי מילים. כשאין הסבר, הם ממלאים את החסר בהסבר שמאשים אותם.'],
-  ['״המוח שלי עובד אחרת. בגלל זה אני זוכר כל כך הרבה פרטים, וגם בגלל זה הרעש מציף אותי. ויש מה שעוזר.״', 'הסבר מדויק מחליף את האשמה בהבנה, ואת הבדידות בשותפות.']
+  ['״יש לזה שם: אוטיזם. בגלל זה אני זוכר כל כך הרבה פרטים, וגם בגלל זה הרעש מציף אותי. ויש מה שעוזר.״', 'הסבר מדויק מחליף את האשמה בהבנה, ואת הבדידות בשותפות.']
 ];
 function renderSecret(v){
   st.open = v; buildLabels();
   $$('[data-secret]').forEach(b => b.classList.toggle('on', +b.dataset.secret === v));
-  const c = $('#secretCard'); c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
-  c.innerHTML = `<p class="small" style="margin:0 0 10px;font-weight:600">${v ? 'מה הילד אומר לעצמו כשמדברים איתו' : 'מה הילד אומר לעצמו כשזה סוד'}</p><p class="quote">${SECRET[v][0]}</p><p class="note" style="margin-top:20px">${SECRET[v][1]}</p>`;
+  const c = $('#secretCard'); swapIn(c);
+  c.innerHTML = `<p class="small" style="margin:0 0 10px;font-weight:500">${v ? 'מה הילד אומר לעצמו כשמדברים איתו' : 'מה הילד אומר לעצמו כשזה סוד'}</p><p class="quote">${SECRET[v][0]}</p><p class="note" style="margin-top:18px">${SECRET[v][1]}</p>`;
 }
 $$('[data-secret]').forEach(b => b.addEventListener('click', () => renderSecret(+b.dataset.secret)));
 renderSecret(0);
-// the reasons scene shows the bridge open
-
 $$('#ageRows .row').forEach(b => b.addEventListener('click', () => {
   const v = +b.dataset.age; st.age = st.age === v ? -1 : v;
   $$('#ageRows .row').forEach(x => x.classList.toggle('on', +x.dataset.age === st.age)); buildLabels();
 }));
 
 /* =========================================================
-   03 STUDIO — map, script, child card
+   3 STUDIO
    ========================================================= */
 const IC = {
-  str: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.4 5.6L20 9.2l-4.3 3.9 1.3 5.9L12 16l-5 3 1.3-5.9L4 9.2l5.6-.6z"/></svg>',
+  str: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.6L20 9.2l-4.3 3.9 1.3 5.9L12 16l-5 3 1.3-5.9L4 9.2l5.6-.6z"/></svg>',
   sen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h3l2.5-6 3.5 12 3-9 2 3h4"/></svg>',
   soc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v10H10l-5 4v-4H4z"/></svg>',
   sup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.7A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>'
 };
+const DEV = ['דיבור שהתפתח בקצב אחר','רגישות גדולה לרעשים, למגע או לאוכל','קושי במעברים ובשינויים','משחק בדרך ייחודית','עניין עמוק בנושאים מסוימים','קושי בשינה','קושי להתחבר לילדים בגן או בכיתה','הצפות כשהיה עומס'];
 const DOM = {
-  str: { col: '#17744B', t: 'כוחות ותחומי עניין', kidT: 'הכוחות שלי',
+  str: { col: '#3E9E7C', soft: '#E6F6EF', dot: '#9AD8BE', t: 'כוחות ותחומי עניין', kidT: 'הכוחות שלי',
     q: g => g('במה הוא חזק? מה מדליק אותו?', 'במה היא חזקה? מה מדליק אותה?'), hint: 'מתחילים תמיד מהכוחות. הילד צריך לשמוע אותם ראשונים.',
     items: ['זיכרון מצוין לפרטים','מומחיות בתחום עניין אהוב','כנות וישירות','חשיבה חזותית','חוש צדק חזק','ריכוז עמוק במה שמעניין','דמיון ויצירתיות','חוש הומור משלו','אהבה לסדר ולדיוק','אכפתיות לבעלי חיים או לאנשים קרובים'],
     ph: 'למשל: מומחה לדינוזאורים, בונה בלגו' },
-  sen: { col: '#2A55E5', t: 'חושים, גוף וויסות', kidT: 'איך הגוף שלי מרגיש את העולם',
+  sen: { col: '#4A8FC7', soft: '#E6F1FA', dot: '#8EC5E6', t: 'חושים, גוף וויסות', kidT: 'איך הגוף שלי מרגיש את העולם',
     q: g => g('איך העולם מרגיש לו בגוף?', 'איך העולם מרגיש לה בגוף?'), hint: 'רעש, מגע, תנועה, אור, עייפות. מה הילד כבר מכיר על עצמו.',
     items: ['רגישות לרעש ולמקומות הומים','רגישות לבגדים, תוויות או מרקמי אוכל','צורך בתנועה: קפיצות, נדנוד, סיבובים','התעייפות מעומס של גירויים','רגישות לאור חזק או לריחות','קושי לזהות רעב, עייפות או כאב','הנאה גדולה מתחושות מסוימות, כמו מים או לחץ עמוק'],
     ph: 'למשל: לא אוהב קניונים, נרגע בנדנדה' },
-  soc: { col: '#C42D6F', t: 'תקשורת וחשיבה', kidT: 'הדרך שלי לחשוב ולתקשר',
+  soc: { col: '#C0628A', soft: '#FBEAF1', dot: '#F2A7BC', t: 'תקשורת וחשיבה', kidT: 'הדרך שלי לחשוב ולתקשר',
     q: g => g('איך הוא מתקשר, חושב ופוגש שינויים?', 'איך היא מתקשרת, חושבת ופוגשת שינויים?'), hint: 'בשפה מכבדת, שמתארת ולא מאשימה.',
     items: ['הבנה מילולית ומדויקת של מה שנאמר','קושי לנחש מה אחרים חושבים או מרגישים','העדפה למפגש עם חבר אחד או לזמן לבד','קושי בשינויים פתאומיים ובמעברים','מאמץ גדול ״להתנהג כמו כולם״ בכיתה','שיחה נלהבת וארוכה על נושא אהוב','צורך לדעת מראש מה יקרה ומתי','קושי לשים מילים לרגשות'],
     ph: 'הוסיפו במילים שלכם' },
-  sup: { col: '#A65F0F', t: 'מה עוזר', kidT: 'מה עוזר לי',
+  sup: { col: '#B9862F', soft: '#FCF3E0', dot: '#F5CF7E', t: 'מה עוזר', kidT: 'מה עוזר לי',
     q: g => g('מה עוזר לו כאן ועכשיו?', 'מה עוזר לה כאן ועכשיו?'), hint: 'מחברים את האבחנה לפתרונות מוחשיים.',
     items: ['הכנה מראש לפני שינוי','אוזניות או פינה שקטה','סדר יום ברור וצפוי','זמן התאוששות אחרי יום עמוס','הוראות קצרות וברורות','עזרה בתיווך עם חברים','הפסקות תנועה','לוח חזותי או רשימה כתובה','מבוגר קבוע שאפשר לפנות אליו'],
     ph: 'למשל: יציאה להפסקה שקטה' }
 };
 const KEYS = ['str','sen','soc','sup'];
-const AGE_LBL = { young: '⁦4–7⁩', elem: '⁦8–11⁩', teen: '⁦12+⁩' };
-const DEF = { name: '', g: 'm', age: 'elem', sp: 'both', past: false, sel: { str: [], sen: [], soc: [], sup: [] }, custom: { str: [], sen: [], soc: [], sup: [] }, step: 0, tab: 'map' };
-const M = Object.assign(JSON.parse(JSON.stringify(DEF)), store.get('adg-map', {}));
+const AGE_LBL = { young: LRI+'4–7'+PDI, elem: LRI+'8–11'+PDI, teen: LRI+'12+'+PDI };
+const DEF = { name: '', g: 'm', age: 'elem', sp: 'both', past: false, story: true, diag: '', dev: [], sel: { str: [], sen: [], soc: [], sup: [] }, custom: { str: [], sen: [], soc: [], sup: [] }, step: 0, tab: 'map',
+  book: { hair: '', hairC: '#6B4A3A', skin: '#F3D3B8', few: false, page: 0 } };
+const M = Object.assign(JSON.parse(JSON.stringify(DEF)), store.get('adg-map3', {}));
 KEYS.forEach(k => { M.sel[k] = M.sel[k] || []; M.custom[k] = M.custom[k] || []; });
-const save = () => store.set('adg-map', M);
+M.book = Object.assign({}, DEF.book, M.book || {}); M.dev = M.dev || [];
+const save = () => store.set('adg-map3', M);
 const G = (m, f) => M.g === 'f' ? f : m;
 const SP = (mom, dad, both) => M.sp === 'mom' ? mom : M.sp === 'dad' ? dad : both;
 const joinList = arr => arr.length <= 1 ? (arr[0] || '') : arr.slice(0, -1).join(', ') + ' ו' + arr[arr.length - 1];
 const picked = k => M.sel[k];
 
-const STEP_NAMES = ['הילד', 'כוחות', 'חושים', 'תקשורת', 'מה עוזר'];
+const STEP_NAMES = ['הילד', 'הסיפור', 'כוחות', 'חושים', 'תקשורת', 'מה עוזר'];
+const LAST = STEP_NAMES.length - 1;
 $('#wizSteps').innerHTML = STEP_NAMES.map((n, k) => `<button type="button" role="tab" data-s="${k}">${n}</button>`).join('');
 $$('#wizSteps button').forEach(b => b.addEventListener('click', () => goStep(+b.dataset.s)));
 
-function buildPane(k){
-  const key = KEYS[k-1], d = DOM[key];
-  const pane = $(`.pane[data-pane="${k}"]`);
-  const all = [...d.items, ...M.custom[key]];
-  pane.innerHTML = `<h3>${d.q(G)}</h3><p class="hint">${d.hint}</p>
-    <div class="chips" role="group">${all.map(it => `<button type="button" class="chip ${M.sel[key].includes(it) ? 'on' : ''}" data-it="${esc(it)}" aria-pressed="${M.sel[key].includes(it)}">${esc(it)}${M.custom[key].includes(it) ? '<span class="x" aria-label="הסרה" data-rm="1">×</span>' : ''}</button>`).join('')}</div>
-    <div class="addrow"><input class="input" type="text" maxlength="60" placeholder="${d.ph}" aria-label="הוספה משלכם"><button type="button" class="btn sm">+ הוספה</button></div>`;
-  pane.querySelectorAll('.chip').forEach(c => c.addEventListener('click', e => {
+function chipCloud(container, items, selected, custom, onToggle, onRemove){
+  container.innerHTML = `<div class="chips" role="group">${items.map(it => `<button type="button" class="chip ${selected.includes(it) ? 'on' : ''}" data-it="${esc(it)}" aria-pressed="${selected.includes(it)}">${esc(it)}${custom.includes(it) ? '<span class="x" aria-label="הסרה" data-rm="1">×</span>' : ''}</button>`).join('')}</div>`;
+  container.querySelectorAll('.chip').forEach(c => c.addEventListener('click', e => {
     const it = c.dataset.it;
-    if (e.target.dataset.rm) { M.custom[key] = M.custom[key].filter(x => x !== it); M.sel[key] = M.sel[key].filter(x => x !== it); buildPane(k); update(); return; }
-    const i = M.sel[key].indexOf(it); if (i >= 0) M.sel[key].splice(i, 1); else M.sel[key].push(it);
-    c.classList.toggle('on', i < 0); c.setAttribute('aria-pressed', i < 0); update();
+    if (e.target.dataset.rm) { onRemove(it); return; }
+    const i = selected.indexOf(it); if (i >= 0) selected.splice(i, 1); else selected.push(it);
+    c.classList.toggle('on', i < 0); c.setAttribute('aria-pressed', i < 0); onToggle();
   }));
+}
+function buildDev(){ chipCloud($('#devChips'), DEV, M.dev, [], update, () => {}); }
+function buildPane(k){
+  const key = KEYS[k-2], d = DOM[key];
+  const pane = $(`.pane[data-pane="${k}"]`);
+  pane.innerHTML = `<h3>${d.q(G)}</h3><p class="hint">${d.hint}</p><div class="cl"></div>
+    <div class="addrow"><input class="input" type="text" maxlength="60" placeholder="${d.ph}" aria-label="הוספה משלכם"><button type="button" class="btn sm">+ הוספה</button></div>`;
+  chipCloud(pane.querySelector('.cl'), [...d.items, ...M.custom[key]], M.sel[key], M.custom[key], update,
+    it => { M.custom[key] = M.custom[key].filter(x => x !== it); M.sel[key] = M.sel[key].filter(x => x !== it); buildPane(k); update(); });
   const inp = pane.querySelector('input'), add = pane.querySelector('.addrow .btn');
-  const doAdd = () => { const v = inp.value.trim(); if (!v) return; if (!M.custom[key].includes(v) && !d.items.includes(v)) M.custom[key].push(v); if (!M.sel[key].includes(v)) M.sel[key].push(v); buildPane(k); update(); pane.querySelector('input').focus(); };
+  const doAdd = () => { const v = inp.value.trim(); if (!v) return; if (!M.custom[key].includes(v) && !d.items.includes(v)) M.custom[key].push(v); if (!M.sel[key].includes(v)) M.sel[key].push(v); buildPane(k); update(); $(`.pane[data-pane="${k}"] input`).focus(); };
   add.addEventListener('click', doAdd); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doAdd(); } });
 }
+const stepDone = k => k === 1 ? (M.dev.length > 0 || !!M.diag) : k > 1 ? picked(KEYS[k-2]).length > 0 : false;
 function goStep(s){
-  M.step = Math.max(0, Math.min(4, s));
+  M.step = Math.max(0, Math.min(LAST, s));
   $$('.pane').forEach(p => p.classList.toggle('on', +p.dataset.pane === M.step));
-  $$('#wizSteps button').forEach((b, k) => { b.classList.toggle('on', k === M.step); b.classList.toggle('done', k > 0 && picked(KEYS[k-1]).length > 0); b.setAttribute('aria-selected', k === M.step); });
+  $$('#wizSteps button').forEach((b, k) => { b.classList.toggle('on', k === M.step); b.classList.toggle('done', stepDone(k)); b.setAttribute('aria-selected', k === M.step); });
   $('#wPrev').style.visibility = M.step === 0 ? 'hidden' : 'visible';
-  $('#wNext').textContent = M.step === 4 ? 'לטיוטת השיחה ←' : `הבא: ${STEP_NAMES[M.step+1]} ←`;
-  $('#wCount').textContent = `${M.step + 1} מתוך 5`;
+  $('#wNext').textContent = M.step === LAST ? 'לשיחה ולספר ←' : `הבא: ${STEP_NAMES[M.step+1]} ←`;
+  $('#wCount').textContent = `${M.step + 1} מתוך ${LAST + 1}`;
   save();
 }
 $('#wPrev').addEventListener('click', () => goStep(M.step - 1));
-$('#wNext').addEventListener('click', () => { if (M.step === 4) { setTab('script'); $('#outTabs').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' }); } else goStep(M.step + 1); });
+$('#wNext').addEventListener('click', () => { if (M.step === LAST) { setTab('script'); $('#outTabs').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' }); } else goStep(M.step + 1); });
 
-// step 0 controls
 const segBind = (sel, key, after) => { $$(sel + ' button').forEach(b => { b.classList.toggle('on', b.dataset.v === M[key]); b.addEventListener('click', () => { M[key] = b.dataset.v; $$(sel + ' button').forEach(x => x.classList.toggle('on', x === b)); if (after) after(); update(); }); }); };
-segBind('#mG', 'g', () => [1,2,3,4].forEach(buildPane));
+segBind('#mG', 'g', () => { [2,3,4,5].forEach(buildPane); M.book.hair = ''; });
 segBind('#mAge', 'age', () => syncWho());
 segBind('#mSp', 'sp');
 $('#mName').value = M.name; $('#mName').addEventListener('input', e => { M.name = e.target.value.trim(); update(); });
 $('#mPast').checked = !!M.past; $('#mPast').addEventListener('change', e => { M.past = e.target.checked; update(); });
+$('#mStory').checked = M.story !== false; $('#mStory').addEventListener('change', e => { M.story = e.target.checked; update(); });
+$('#mDiag').value = M.diag; $('#mDiag').addEventListener('input', e => { M.diag = e.target.value.trim(); update(); });
 
+function decoInf(){ return `<svg class="deco" viewBox="0 0 120 66" aria-hidden="true">${heart(30, 34, 1.3, '#F2A7BC')}${star(70, 24, 12, '#F5CF7E')}${heart(98, 44, .9, '#BBAEF0')}${star(60, 54, 7, '#8EC5E6')}</svg>`; }
+let uidN = 0; const uid = p => p + (++uidN);
 function mapHTML(){
   const nm = M.name ? esc(M.name) : G('הילד שלנו', 'הילדה שלנו');
-  const stars = Array.from({ length: 26 }, (_, i) => { const x = (i * 37 % 100), y = (i * 61 % 100); return `<circle cx="${x}%" cy="${y}%" r="${1 + (i % 3) * .7}" fill="currentColor" opacity="${.25 + (i % 4) * .15}"/>`; }).join('');
   return `<div class="mapv">
-    <div class="mapv-head"><svg class="stars" aria-hidden="true" style="color:var(--acc)">${stars}</svg>
-      <div class="k">המפה של</div><div class="nm">${nm}</div><div class="sub">גיל ${AGE_LBL[M.age]} · מוח שעובד בדרך משלו</div></div>
+    <div class="mapv-head">${decoInf()}<div class="k">המפה של</div><div class="nm">${nm}</div><div class="sub">גיל ${AGE_LBL[M.age]} · ${G('אוטיסט','אוטיסטית')}, עם דרך משלו לראות את העולם</div></div>
     <div class="mapv-grid">${KEYS.map(k => { const d = DOM[k], items = picked(k);
-      return `<div class="quad" style="--qc-soft:${d.col}1f"><div class="qh"><span class="ic" style="background:${d.col}">${IC[k]}</span><span class="qt">${d.t}</span><span class="qn">${items.length || ''}</span></div>
+      return `<div class="quad" style="--qc-bg:${d.soft}"><div class="qh"><span class="ic" style="background:${d.col}">${IC[k]}</span><span class="qt">${d.t}</span><span class="qn">${items.length || ''}</span></div>
       <div class="tags">${items.length ? items.map(x => `<span class="tag">${esc(x)}</span>`).join('') : '<span class="ghost">עוד לא נבחר</span>'}</div></div>`; }).join('')}</div>
   </div>`;
 }
 
+/* --- the conversation script --- */
 function scriptParts(){
-  const nmRaw = M.name, call = nmRaw ? nmRaw + ', ' : '';
-  const you = G('אתה','את'), know = G('יודע','יודעת'), must = G('חייב','חייבת'), can = G('יכול','יכולה');
+  const call = M.name ? esc(M.name) + ', ' : '';
+  const you = G('אתה','את'), know = G('יודע','יודעת'), can = G('יכול','יכולה'), aut = G('אוטיסט','אוטיסטית'), remember = G('זוכר','זוכרת');
+  const feel = G('מרגיש','מרגישה'), think = G('חושב','חושבת'), want = G('תרצה','תרצי'), about = G('עליך','עלייך');
   const iWant = SP('אני רוצה','אני רוצה','אנחנו רוצים'), iHere = SP('אני כאן','אני כאן','אנחנו כאן'), love = SP('אני אוהבת','אני אוהב','אנחנו אוהבים');
-  const weKnow = SP('אני יודעת','אני יודע','אנחנו יודעים'), knew = SP('ידעתי','ידעתי','ידענו'), waited = SP('חיכיתי','חיכיתי','חיכינו'), wanted = SP('רציתי','רציתי','רצינו');
-  const s = picked('str'), ch = [...picked('sen'), ...picked('soc')].slice(0, 4), sp = picked('sup');
+  const noticed = SP('שמתי לב','שמתי לב','שמנו לב'), wanted = SP('רציתי','רציתי','רצינו'), went = SP('הלכתי איתך','הלכתי איתך','הלכנו יחד'), weSee = SP('שאני רואה','שאני רואה','שאנחנו רואים');
+  const knew = SP('ידעתי','ידעתי','ידענו'), waited = SP('חיכיתי','חיכיתי','חיכינו'), partners = M.sp === 'mom' && M.g === 'f' ? 'שנהיה שותפות' : 'שנהיה שותפים';
+  const s = picked('str'), ch = [...picked('sen'), ...picked('soc')].slice(0, 4), sp = picked('sup'), dev = M.dev.slice(0, 3);
   const L = a => esc(joinList(a));
-  const AUT = '<b>אוטיזם</b>';
-  const parts = [];
+  const diag = M.diag ? ` אצל ${esc(M.diag)}` : '';
+  const AUT = '<b>אוטיזם</b>', ND = '<b>שונות נוירולוגית</b>';
+  const story = M.story !== false;
+  const P = [];
   if (M.age === 'young') {
-    parts.push(['פתיחה רגועה', `${esc(call)}${G('בוא','בואי')} נשב רגע יחד. ${iWant} לספר לך משהו מעניין על איך שהמוח שלך עובד.`]);
-    parts.push(['נותנים שם', `לכל אחד יש מוח שעובד בדרך שלו. לדרך שבה המוח שלך שומע, מרגיש וחושב קוראים ${AUT}. זה לא מחלה ולא משהו שעשית. ככה נולדת, ויש עוד הרבה ילדים ומבוגרים אוטיסטים.`]);
-    parts.push(['הכוחות', s.length ? `המוח שלך טוב מאוד בהרבה דברים, כמו ${L(s)}.` : `המוח שלך טוב מאוד בהרבה דברים, ו${weKnow} שיש לך כוחות משלך.`]);
-    parts.push(['מה קשה', ch.length ? `ויש דברים שאצלך קורים אחרת: ${L(ch)}. חלק מהם קשים או מעייפים, וזה בסדר. ככה הגוף מספר לנו מה הוא צריך.` : `ולפעמים יש דברים שמרגישים חזק מדי או מעייפים. זה בסדר. ככה הגוף מספר לנו מה הוא צריך.`]);
-    parts.push(['מה עוזר', sp.length ? `ועכשיו ${weKnow} עוד יותר טוב מה עוזר לך, כמו ${L(sp)}.` : `ועכשיו נוכל למצוא יחד מה עוזר לך להרגיש טוב.`]);
-    parts.push(['דלת פתוחה', `${love} אותך בדיוק כמו ש${you}. ${you} ${can} לשאול כל שאלה, עכשיו או מחר. ועכשיו, מה בא לך שנעשה יחד?`]);
+    P.push(['פתיחה רכה', `${call}${G('בוא','בואי')} נשב רגע יחד בשקט. ${iWant} לספר לך סיפור. סיפור ${about}.`]);
+    if (story) P.push(['הסיפור שלך', `כש${G('היית קטן','היית קטנה')}, ${noticed} שיש דברים שאצלך קורים בדרך משלך${dev.length ? ', כמו ' + L(dev) : ''}. ${wanted} לדעת איך לעזור לך הכי טוב, אז ${went} לאבחון${diag}. ${remember}? שם גילינו ש${you} ${aut}.`]);
+    P.push(['מה זה אוטיזם', `${story ? '' : 'יש שם לדרך שבה הגוף והמוח שלך עובדים. קוראים לזה ' + AUT + '. '}${story ? AUT + ' זה שם לדרך שבה הגוף והמוח שלך' : 'זו הדרך שבה הגוף והמוח שלך'} שומעים, מרגישים וחושבים, קצת אחרת מרוב האנשים. זה לא מחלה, ולא משהו שעשית. ככה נולדת, ויש עוד הרבה ילדים ומבוגרים אוטיסטים.`]);
+    P.push(['הכוחות', s.length ? `${you} ${G('טוב','טובה')} מאוד בהרבה דברים, כמו ${L(s)}.` : `${you} ${G('טוב','טובה')} מאוד בהרבה דברים, ויש לך כוחות משלך.`]);
+    P.push(['מה קשה', ch.length ? `ויש דברים שאצלך קורים אחרת: ${L(ch)}. חלק מהם קשים או מעייפים, וזה בסדר. ככה הגוף מספר לנו מה הוא צריך.` : `ויש דברים שמרגישים לך חזק או מעייפים. זה בסדר. ככה הגוף מספר לנו מה הוא צריך.`]);
+    P.push(['מה עוזר', sp.length ? `ועכשיו נדע עוד יותר טוב מה עוזר לך, כמו ${L(sp)}.` : `ועכשיו נוכל למצוא יחד מה עוזר לך להרגיש טוב.`]);
+    P.push(['המקום שלך', `${love} אותך בדיוק כמו ש${you}. עכשיו אפשר לשאול שאלה, לספר מה ${you} ${feel}, או ללכת לנוח ולשחק. מתי ש${want}, נמשיך לדבר על זה.`]);
   } else if (M.age === 'elem') {
-    parts.push(['פתיחה רגועה', `${esc(call)}${iWant} לשתף אותך במשהו חשוב. משהו שמסביר הרבה דברים ש${you} כבר ${know} על עצמך.`]);
-    if (M.past) parts.push(['למה עכשיו', `${knew} את זה כבר זמן מה. ${waited} כי ${wanted} למצוא את הדרך הנכונה לספר לך, ומגיע לך לדעת.`]);
-    parts.push(['נותנים שם', `המוח של כל אדם קולט ומעבד את העולם בדרך שלו. לדרך שבה המוח שלך עובד קוראים ${AUT}. זה לא מחלה ולא אשמה של אף אחד. זה חלק ממי ש${you}, ויש הרבה אנשים אוטיסטים, ילדים ומבוגרים.`]);
-    parts.push(['הכוחות', s.length ? `בזכות הדרך הזו יש לך כוחות אמיתיים, כמו ${L(s)}.` : `בזכות הדרך הזו יש לך כוחות אמיתיים, ${SP('שאני רואה','שאני רואה','שאנחנו רואים')} כל יום.`]);
-    parts.push(['מה קשה', ch.length ? `ובגלל אותה דרך, יש דברים שאצלך עובדים אחרת: ${L(ch)}. חלקם לוקחים ממך יותר אנרגיה. זה לא כי משהו בך לא בסדר.` : `ובגלל אותה דרך, יש מצבים שלוקחים ממך יותר אנרגיה. זה לא כי משהו בך לא בסדר.`]);
-    parts.push(['מה עוזר', sp.length ? `עכשיו, כש${you} ${know}, נוכל יחד להתאים את מה שעוזר לך, כמו ${L(sp)}.` : `עכשיו, כש${you} ${know}, נוכל לחשוב יחד מה יעזור לך ביום־יום.`]);
-    parts.push(['דלת פתוחה', `${you} לא ${must} להגיב עכשיו. אם ${G('תיזכר','תיזכרי')} בשאלה מחר או בעוד שבוע, ${iHere}. ונחליט יחד למי מספרים.`]);
+    P.push(['פתיחה רכה', `${call}${iWant} לשבת איתך ולספר לך משהו חשוב ${about}. משהו שיעזור לך להבין את עצמך עוד יותר טוב.`]);
+    if (M.past) P.push(['למה עכשיו', `${knew} את זה כבר זמן מה. ${waited} כי ${wanted} למצוא את הדרך הנכונה לספר לך, ומגיע לך לדעת.`]);
+    if (story) P.push(['הסיפור שלך', `כש${G('היית קטן','היית קטנה')}, ${noticed} שחלק מהדברים מתפתחים אצלך בדרך משלך${dev.length ? ', כמו ' + L(dev) : ''}. ${wanted} להבין מה יעזור לך, אז ${went} לאבחון${diag}. ${remember}? באבחון עלה ש${you} ${aut}.`]);
+    P.push(['מה זה אוטיזם', `${story ? '' : 'יש שם לדרך שבה ' + you + ' ' + G('קולט','קולטת') + ' את העולם: ' + AUT + '. '}${story ? AUT + ' הוא' : 'זו'} ${ND}. במוח, זה אומר שמידע מהחושים, ממילים ומאנשים נקלט ומעובד בדרך שונה מאצל רוב האנשים. בפועל, זה משפיע על איך ${you} ${feel} קולות ומגע, איך ${you} ${think}, ואיך ${you} ${G('מתקשר','מתקשרת')} עם אחרים. זה לא מחלה ולא אשמה של אף אחד, ויש הרבה אנשים אוטיסטים.`]);
+    P.push(['הכוחות', s.length ? `בזכות הדרך הזו יש לך כוחות אמיתיים, כמו ${L(s)}.` : `בזכות הדרך הזו יש לך כוחות אמיתיים, ${weSee} כל יום.`]);
+    P.push(['מה קשה', ch.length ? `ובגלל אותה דרך, יש דברים שאצלך עובדים אחרת: ${L(ch)}. חלקם לוקחים ממך יותר אנרגיה. זה לא כי משהו בך לא בסדר.` : `ובגלל אותה דרך, יש מצבים שלוקחים ממך יותר אנרגיה. זה לא כי משהו בך לא בסדר.`]);
+    P.push(['מה עוזר', sp.length ? `עכשיו, כש${you} ${know}, נוכל יחד להתאים את מה שעוזר לך, כמו ${L(sp)}.` : `עכשיו, כש${you} ${know}, נוכל לחשוב יחד מה יעזור לך ביום־יום.`]);
+    P.push(['המקום שלך', `עכשיו זה הזמן שלך. אפשר לשאול כל שאלה, לספר מה ${you} ${feel} או ${think}, ואפשר גם ללכת ולהמשיך לדבר מתי ש${want}. אין תגובה נכונה, ו${iHere}.`]);
   } else {
-    parts.push(['פתיחה בגובה העיניים', `${esc(call)}${iWant} לדבר איתך בכנות על משהו שמחבר הרבה ממה ש${you} ${G('חווה','חווה')} ביום־יום.`]);
-    if (M.past) parts.push(['למה עכשיו', `${knew} את זה כבר זמן מה. ${waited} כי ${wanted} למצוא את הדרך והזמן הנכונים. אולי זה היה צריך לקרות קודם, ומגיע לך לדעת.`]);
-    parts.push(['נותנים שם', `באבחון שעשית נמצא שהמוח שלך אוטיסטי. ${AUT} הוא שונות נוירולוגית: דרך אחרת לקלוט חושים, לתקשר ולחשוב. זה לא פגם ולא משהו שצריך לתקן, וזה מסביר הרבה דברים.`]);
-    parts.push(['הכוחות', s.length ? `הדרך הזו מגיעה עם יכולות ${SP('שאני רואה','שאני רואה','שאנחנו רואים')} בך: ${L(s)}.` : `הדרך הזו מגיעה עם עומק, אותנטיות ויכולות ${SP('שאני רואה','שאני רואה','שאנחנו רואים')} בך.`]);
-    parts.push(['מה קשה', ch.length ? `והיא גם מסבירה דברים שאצלך עובדים אחרת: ${L(ch)}. חלק מהם מרוקנים לך את הסוללה. זה מאמץ אמיתי, לא חולשה ולא עצלות.` : `והיא גם מסבירה למה מצבים מסוימים מרוקנים לך את הסוללה. זה מאמץ אמיתי, לא חולשה.`]);
-    parts.push(['שותפות', sp.length ? `${iWant} ${M.sp==='mom'&&M.g==='f'?'שנהיה שותפות':'שנהיה שותפים'}: נחליט יחד מה עוזר, כמו ${L(sp)}, ו${you} ${G('תחליט','תחליטי')} מי יודע ומה מספרים.` : `${iWant} ${M.sp==='mom'&&M.g==='f'?'שנהיה שותפות':'שנהיה שותפים'}: נחליט יחד מה עוזר, ו${you} ${G('תחליט','תחליטי')} מי יודע ומה מספרים.`]);
-    parts.push(['דלת פתוחה', `${G('קח','קחי')} את הזמן. אין תגובה נכונה. כש${G('תרצה','תרצי')} לדבר, לשאול או לקרוא עוד, ${iHere}.`]);
+    P.push(['פתיחה בגובה העיניים', `${call}${iWant} לדבר איתך בכנות על משהו שקשור להרבה דברים שאת${G('ה','')} ${G('חווה','חווה')} ביום־יום.`.replace('שאתה חווה','ש' + you + ' חווה').replace('שאת חווה','ש' + you + ' חווה')]);
+    if (M.past) P.push(['למה עכשיו', `${knew} את זה כבר זמן מה. ${waited} כי ${wanted} למצוא את הדרך והזמן הנכונים. אולי זה היה צריך לקרות קודם, ומגיע לך לדעת.`]);
+    if (story) P.push(['הסיפור שלך', `כש${G('היית קטן','היית קטנה')}, ${noticed} שחלק מהדברים מתפתחים אצלך בדרך משלך${dev.length ? ', כמו ' + L(dev) : ''}. ${wanted} להבין איך לתמוך בך נכון, ולכן ${went} לאבחון${diag}. ${remember}? באבחון עלה ש${you} ${aut}.`]);
+    P.push(['מה זה אוטיזם', `${story ? AUT + ' הוא ' + ND : 'יש לזה שם: ' + AUT + '. זו ' + ND}. המוח מעבד מידע חושי, שפה וקשרים בין אנשים בדרך שונה מרוב האנשים. בפועל, זה מסביר דברים שאולי כבר ${G('שמת','שמת')} לב אליהם בעצמך. זה לא פגם ולא משהו שצריך לתקן. זה חלק ממי ש${you}.`]);
+    P.push(['הכוחות', s.length ? `הדרך הזו מגיעה עם יכולות ${weSee} בך: ${L(s)}.` : `הדרך הזו מגיעה עם עומק, אותנטיות ויכולות ${weSee} בך.`]);
+    P.push(['מה קשה', ch.length ? `והיא גם מסבירה דברים שאצלך עובדים אחרת: ${L(ch)}. חלק מהם מרוקנים לך את הסוללה. זה מאמץ אמיתי, לא חולשה ולא עצלות.` : `והיא גם מסבירה למה מצבים מסוימים מרוקנים לך את הסוללה. זה מאמץ אמיתי, לא חולשה.`]);
+    P.push(['שותפות', `${iWant} ${partners}: נחליט יחד מה עוזר${sp.length ? ', כמו ' + L(sp) : ''}, ו${you} ${G('תחליט','תחליטי')} מי יודע ומה מספרים.`]);
+    P.push(['המקום שלך', `${G('קח','קחי')} את הזמן. אפשר לשאול עכשיו, לשתף, או לחזור לזה מתי ש${want}. ואם ${want}, מותר וכדאי ללמוד על אוטיזם ממקורות שונים: ספרים, סרטונים, ואנשים אוטיסטים שמספרים על עצמם. ${iHere}, ונלמד יחד.`]);
   }
-  return parts;
+  return P;
 }
 function scriptHTML(){
   return `<div class="script">${scriptParts().map((p, k) => `<div class="sstep"><span class="sn">${k+1}</span><div><span class="st">${p[0]}</span><div class="sx">${p[1]}</div></div></div>`).join('')}
-    <div class="tip">זו טיוטה. אמרו את זה במילים שלכם, ועצרו בכל מקום שהילד רוצה לשאול או לשחק.</div></div>`;
+    <div class="tip">זו טיוטה. אמרו את זה במילים שלכם, לאט, ועצרו בכל מקום שהילד רוצה לשאול, לשתף או לצאת.</div></div>`;
 }
 function kidHTML(){
   const nm = M.name ? esc(M.name) : '';
   return `<div class="kid">
-    <span class="blob" style="width:220px;height:220px;background:#17744B;top:-90px;left:-70px"></span>
-    <span class="blob" style="width:140px;height:140px;background:#A65F0F;bottom:-70px;left:-40px"></span>
     <p class="kt">${nm ? nm + ': ' : ''}המפה שלי</p>
-    <p class="ks">יש לי מוח שעובד בדרך משלו. קוראים לזה אוטיזם.</p>
+    <p class="ks">אני ${G('אוטיסט','אוטיסטית')}. יש לי דרך משלי להרגיש, לחשוב ולראות את העולם.</p>
     <div class="kg">${KEYS.map(k => { const d = DOM[k], it = picked(k);
-      return `<div class="kb" style="--qc:${d.col}"><h4>${d.kidT}</h4>${it.length ? `<ul>${it.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<span class="ghost">נמלא יחד</span>'}</div>`; }).join('')}</div>
+      return `<div class="kb" style="--qc:${d.dot}"><h4>${d.kidT}</h4>${it.length ? `<ul>${it.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<span class="ghost">נמלא יחד</span>'}</div>`; }).join('')}</div>
     <p class="kf">מותר לי לשאול, לבקש עזרה, ולבחור למי לספר.</p>
   </div>`;
 }
@@ -1393,20 +1256,120 @@ function scriptText(){
   const tmp = document.createElement('div');
   return scriptParts().map((p, k) => { tmp.innerHTML = p[1]; return `${k+1}. ${p[0]}\n${tmp.textContent}`; }).join('\n\n') + '\n\n(נבנה במדריך ״לספר לילד על האוטיזם״ מאת הודיה זיו ברגר, פסיכולוגית חינוכית מומחית)';
 }
+
+/* =========================================================
+   THE ILLUSTRATED BOOK — a social story about the child
+   ========================================================= */
+const HAIRS = ['#2E2A2A','#6B4A3A','#B07A4E','#E2B86B','#C8643F'];
+const SKINS = ['#FBE3D0','#F3D3B8','#D9A67E','#A8714C','#6E4A33'];
+const ink = '#2E2A47';
+function kidSVG(x, feetY, s, o){
+  const sk = o.skin, hc = o.hairC, sh = o.shirt || '#8EC5E6', pants = o.pants || '#6E7FA8', hair = o.hair || 'short';
+  const L = (x1,y1,x2,y2,c,w) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  let arms;
+  if (o.pose === 'wave') arms = L(-26,70,-34,104,sh,13) + `<circle cx="-35" cy="109" r="7" fill="${sk}"/>` + L(26,70,42,30,sh,13) + `<circle cx="44" cy="25" r="7.5" fill="${sk}"/>`;
+  else if (o.pose === 'open') arms = L(-26,70,-52,46,sh,13) + `<circle cx="-56" cy="42" r="7.5" fill="${sk}"/>` + L(26,70,52,46,sh,13) + `<circle cx="56" cy="42" r="7.5" fill="${sk}"/>`;
+  else if (o.pose === 'heart') arms = L(-26,70,-8,88,sh,13) + L(26,70,8,88,sh,13) + `<path d="M0 98 c-10-8-14-14-8-19 4-3 8 0 8 3 0-3 4-6 8-3 6 5 2 11-8 19z" fill="#F2A7BC"/>`;
+  else arms = L(-26,70,-33,104,sh,13) + `<circle cx="-34" cy="109" r="7" fill="${sk}"/>` + L(26,70,33,104,sh,13) + `<circle cx="34" cy="109" r="7" fill="${sk}"/>`;
+  const legs = L(-11,112,-12,146,pants,15) + L(11,112,12,146,pants,15) + `<ellipse cx="-14" cy="150" rx="11" ry="6" fill="#5D5A7A"/><ellipse cx="14" cy="150" rx="11" ry="6" fill="#5D5A7A"/>`;
+  const back = hair === 'long' ? `<path d="M-30 30 C-34 62,-32 84,-18 90 L18 90 C32 84,34 62,30 30 Z" fill="${hc}"/>` : '';
+  let top;
+  if (hair === 'curly') { top = ''; for (let a = 190; a <= 350; a += 20) { const r = a * Math.PI / 180; top += `<circle cx="${(Math.cos(r)*26).toFixed(1)}" cy="${(34 + Math.sin(r)*26).toFixed(1)}" r="10" fill="${hc}"/>`; } top += `<circle cx="-8" cy="8" r="10" fill="${hc}"/><circle cx="9" cy="8" r="10" fill="${hc}"/>`; }
+  else top = `<path d="M-28 36 C-30 4, 30 4, 28 36 C 22 22, 6 18, -4 22 C -12 25, -22 26, -28 36 Z" fill="${hc}"/>`;
+  const eyes = o.pose === 'calm' ? `<path d="M-13 37 q4 3 8 0 M5 37 q4 3 8 0" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>` : `<circle cx="-9" cy="37" r="3" fill="${ink}"/><circle cx="9" cy="37" r="3" fill="${ink}"/><circle cx="-8" cy="36" r="1" fill="#fff"/><circle cx="10" cy="36" r="1" fill="#fff"/>`;
+  const face = eyes + `<path d="M-8 46 Q0 53 8 46" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="-16" cy="45" r="4.5" fill="#F2A7BC" opacity=".55"/><circle cx="16" cy="45" r="4.5" fill="#F2A7BC" opacity=".55"/>`;
+  const phones = o.phones ? `<path d="M-29 36 C-29 -2, 29 -2, 29 36" stroke="#8F7FE0" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="-36" y="28" width="13" height="20" rx="6" fill="#8F7FE0"/><rect x="23" y="28" width="13" height="20" rx="6" fill="#8F7FE0"/>` : '';
+  return `<g transform="translate(${x} ${feetY - 156*s}) scale(${s})">${legs}${back}<rect x="-27" y="58" width="54" height="58" rx="22" fill="${sh}"/>${arms}<circle cx="0" cy="36" r="27" fill="${sk}"/>${face}${top}${phones}</g>`;
+}
+const star = (cx, cy, r, f) => { let d = ''; for (let i = 0; i < 10; i++) { const a = Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r*.45 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a)*rr).toFixed(1) + ' ' + (cy - Math.sin(a)*rr).toFixed(1); } return `<path d="${d}Z" fill="${f}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`; };
+const heart = (cx, cy, s, f) => `<path transform="translate(${cx} ${cy}) scale(${s})" d="M0 10 C-14 0,-18 -9,-11 -14 C-6 -17,-1 -14,0 -10 C1 -14,6 -17,11 -14 C18 -9,14 0,0 10Z" fill="${f}"/>`;
+const infinity = (id, x, y, s) => `<defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#F2A7BC"/><stop offset=".25" stop-color="#F5CF7E"/><stop offset=".5" stop-color="#9AD8BE"/><stop offset=".75" stop-color="#8EC5E6"/><stop offset="1" stop-color="#BBAEF0"/></linearGradient></defs><path transform="translate(${x} ${y}) scale(${s})" d="M0,0 C 18,-24 52,-24 52,0 C 52,24 18,24 0,0 C -18,-24 -52,-24 -52,0 C -52,24 -18,24 0,0 Z" fill="none" stroke="url(#${id})" stroke-width="9" stroke-linecap="round"/>`;
+const bg = (c1, c2, c3) => `<rect width="400" height="280" fill="${c1}"/><circle cx="335" cy="55" r="78" fill="${c2}" opacity=".6"/><circle cx="50" cy="235" r="95" fill="${c3}" opacity=".45"/><circle cx="120" cy="40" r="6" fill="#fff" opacity=".9"/><circle cx="290" cy="200" r="4" fill="#fff" opacity=".9"/><ellipse cx="200" cy="262" rx="160" ry="14" fill="${ink}" opacity=".07"/>`;
+function art(name){
+  const B = M.book, hair = B.hair || G('short','long');
+  const me = (x, y, s, pose, extra) => kidSVG(x, y, s, Object.assign({ skin: B.skin, hairC: B.hairC, hair, pose, shirt: '#8EC5E6' }, extra || {}));
+  const id = uid('rb');
+  let g = '';
+  switch (name) {
+    case 'cover': g = bg('#EAF4FB','#FCE6EC','#E6F6EF') + heart(200, 56, 1.8, '#F2A7BC') + star(160, 66, 9, '#F5CF7E') + star(240, 64, 9, '#9AD8BE') + me(200, 262, 1.02, 'open') + star(70, 80, 14, '#F5CF7E') + star(330, 150, 11, '#BBAEF0') + star(95, 170, 9, '#F2A7BC'); break;
+    case 'hello': g = bg('#FCF3E0','#FFE7B5','#FCE6EC') + `<circle cx="320" cy="70" r="30" fill="#F5CF7E"/>` + me(200, 262, 1.05, 'wave'); break;
+    case 'stars': g = bg('#E6F6EF','#CDEFE0','#FCF3E0') + me(200, 262, 1, 'open', { shirt: '#9AD8BE' }) + star(110, 70, 18, '#F5CF7E') + star(290, 60, 22, '#F2A7BC') + star(330, 150, 14, '#8EC5E6') + star(75, 150, 13, '#BBAEF0') + star(200, 40, 12, '#F5CF7E'); break;
+    case 'sound': g = bg('#E6F1FA','#D6E9F8','#F4F2FC') + me(140, 262, 1, 'stand') + `<rect x="270" y="120" width="44" height="64" rx="12" fill="#BBAEF0"/><circle cx="292" cy="140" r="9" fill="#fff"/><circle cx="292" cy="166" r="12" fill="#fff"/>` + [0,1,2].map(k => `<path d="M${258 - k*18} ${118 - k*10} q-${14 + k*8} ${34 + k*10} 0 ${68 + k*20}" stroke="#8EC5E6" stroke-width="5" fill="none" stroke-linecap="round" opacity="${.9 - k*.25}"/>`).join(''); break;
+    case 'bubbles': g = bg('#FBEAF1','#F8D8E5','#E6F1FA') + me(150, 262, 1, 'stand', { shirt: '#F2A7BC' }) + `<ellipse cx="290" cy="78" rx="72" ry="48" fill="#fff"/><circle cx="222" cy="140" r="10" fill="#fff"/><circle cx="206" cy="160" r="6" fill="#fff"/><circle cx="258" cy="78" r="14" fill="#8EC5E6"/><rect x="280" y="64" width="26" height="26" rx="6" fill="#F5CF7E"/><path d="M318 92 l14 -26 l14 26z" fill="#9AD8BE"/>`; break;
+    case 'friends': { g = bg('#F4F2FC','#E3DDFA','#E6F6EF') + icon.sun(200, 56);
+      const C = [['#F2A7BC','#2E2A2A','#D9A67E','curly'],['#9AD8BE','#C8643F','#FBE3D0','short'],null,['#F5CF7E','#6B4A3A','#A8714C','long'],['#BBAEF0','#E2B86B','#F3D3B8','short']];
+      C.forEach((c, k) => { const x = 64 + k*68; g += c ? kidSVG(x, 262, .64, { shirt: c[0], hairC: c[1], skin: c[2], hair: c[3], pose: 'stand' }) : me(x, 262, .74, 'wave'); }); break; }
+    case 'phones': g = bg('#FCF3E0','#FBE7C2','#F4F2FC') + `<path d="M250 250 L310 130 L370 250 Z" fill="#F2A7BC" opacity=".8"/><path d="M310 130 L300 250 L320 250 Z" fill="#fff" opacity=".5"/><ellipse cx="315" cy="252" rx="70" ry="10" fill="#BBAEF0" opacity=".5"/>` + me(150, 262, 1, 'stand', { phones: true, shirt: '#F5CF7E' }); break;
+    case 'calm': g = bg('#E6F6EF','#D2F0E4','#E6F1FA') + me(200, 262, 1.02, 'heart', { shirt: '#9AD8BE' }) + `<ellipse cx="90" cy="70" rx="44" ry="20" fill="#fff"/><ellipse cx="118" cy="62" rx="30" ry="18" fill="#fff"/>` + [0,1,2].map(k => `<path d="M${270 + k*8} ${90 + k*28} q22 -10 44 0" stroke="#8EC5E6" stroke-width="4" fill="none" stroke-linecap="round"/>`).join(''); break;
+    case 'family': { g = bg('#FCEEF0','#F8D8E0','#FCF3E0');
+      const ad = (x, shirt, hairC, hair) => kidSVG(x, 262, 1.32, { skin: B.skin, hairC, hair, shirt, pose: 'stand', pants: '#7C86A8' });
+      if (M.sp === 'both') g += ad(95, '#BBAEF0', '#4A3A33', 'long') + ad(305, '#9AD8BE', '#2E2A2A', 'short');
+      else if (M.sp === 'mom') g += ad(110, '#BBAEF0', '#4A3A33', 'long');
+      else g += ad(110, '#9AD8BE', '#2E2A2A', 'short');
+      g += me(M.sp === 'both' ? 200 : 250, 262, .95, 'open') + heart(200, 52, 1.6, '#F2A7BC') + heart(150, 74, 1, '#F5CF7E') + heart(255, 78, 1.1, '#BBAEF0'); break; }
+  }
+  return `<svg viewBox="0 0 400 280" role="img" aria-hidden="true">${g}</svg>`;
+}
+function bookPages(){
+  const few = M.book.few, nm = M.name ? esc(M.name) : '';
+  const good = G('טוב','טובה'), can = G('יכול','יכולה'), aut = G('אוטיסט','אוטיסטית'), feel = G('מרגיש','מרגישה');
+  const parents = SP('אמא','אבא','ההורים שלי'), loves = SP('אוהבת','אוהב','אוהבים');
+  const lim = a => a.slice(0, few ? 2 : 4).map(esc);
+  const s = lim(picked('str')), se = lim(picked('sen')), so = lim(picked('soc')), su = lim(picked('sup'));
+  return [
+    { art: 'cover', h: nm ? `הספר של ${nm}` : 'הספר שלי', text: few ? ['אני והגוף שלי'] : ['על הגוף, המוח והלב שלי'] },
+    { art: 'hello', text: few ? [nm ? `קוראים לי ${nm}.` : 'זה אני.'] : [nm ? `שלום! קוראים לי ${nm}.` : 'שלום! זה אני.', 'יש לי משפחה שאוהבת אותי.'] },
+    { art: 'stars', text: s.length ? [few ? `אני ${good} ב:` : `אני ${good} בהרבה דברים:`] : [`יש לי הרבה כוחות.`], list: s, dot: '#9AD8BE' },
+    { art: 'sound', text: few ? ['הגוף שלי מרגיש חזק.'] : [`הגוף שלי מרגיש דברים בדרך משלו.${se.length ? ` יש דברים שאני ${feel} חזק מאוד:` : ''}`], list: se, after: few ? '' : 'זה בסדר. ככה הגוף שלי מספר מה הוא צריך.', dot: '#8EC5E6' },
+    { art: 'bubbles', text: few ? ['יש לי דרך משלי לחשוב.'] : [`יש לי דרך משלי לחשוב, לדבר ולשחק${so.length ? ':' : '.'}`], list: so, dot: '#F2A7BC' },
+    { art: 'friends', text: few ? [`אני ${aut}.`] : [`לדרך שבה הגוף והמוח שלי עובדים קוראים אוטיזם. אני ${aut}.`, 'יש עוד הרבה ילדים ומבוגרים אוטיסטים בעולם.'], after: few ? '' : 'אוטיזם הוא לא מחלה. הוא חלק ממני.' },
+    { art: 'phones', text: few ? ['זה עוזר לי:'] : [`יש דברים שעוזרים לי להרגיש טוב${su.length ? ':' : '.'}`], list: su, dot: '#F5CF7E' },
+    { art: 'calm', text: few ? [`כשקשה לי, אני ${can} לנוח.`] : ['לפעמים יש יותר מדי רעש או שינויים, וקשה לי.', `זה בסדר. אני ${can} לבקש עזרה, לנוח, או להשתמש במה שעוזר לי.`] },
+    { art: 'family', text: few ? [`${parents} ${loves} אותי.`] : [`${parents} ${loves} אותי בדיוק כמו שאני.`, `מותר לי לשאול שאלות מתי שאני ${G('רוצה','רוצה')}.`] }
+  ];
+}
+function pageHTML(p){
+  return `<div class="bk-page"><div class="bk-art">${art(p.art)}</div><div class="bk-text" style="--dot:${p.dot || '#BBAEF0'}">${p.h ? `<h3>${p.h}</h3>` : ''}${p.text.map(t => `<p>${t}</p>`).join('')}${p.list && p.list.length ? `<ul>${p.list.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${p.after ? `<p>${p.after}</p>` : ''}</div></div>`;
+}
+function bookCtrl(){
+  const B = M.book, hair = B.hair || G('short','long');
+  $('#bookCtrl').innerHTML = `
+    <label class="toggle"><input type="checkbox" id="bkFew" ${B.few ? 'checked' : ''}><span class="sw"></span>מעט מילים</label>
+    <div class="grp"><span>שיער</span><div class="seg" id="bkHair">${[['short','קצר'],['long','ארוך'],['curly','מתולתל']].map(h => `<button type="button" data-v="${h[0]}" class="${hair === h[0] ? 'on' : ''}">${h[1]}</button>`).join('')}</div></div>
+    <div class="grp"><span>צבע שיער</span>${HAIRS.map(c => `<button type="button" class="sw-c ${B.hairC === c ? 'on' : ''}" data-hc="${c}" style="background:${c}" aria-label="צבע שיער"></button>`).join('')}</div>
+    <div class="grp"><span>צבע עור</span>${SKINS.map(c => `<button type="button" class="sw-c ${B.skin === c ? 'on' : ''}" data-sk="${c}" style="background:${c}" aria-label="צבע עור"></button>`).join('')}</div>`;
+  $('#bkFew').addEventListener('change', e => { B.few = e.target.checked; renderBook(); save(); });
+  $$('#bkHair button').forEach(b => b.addEventListener('click', () => { B.hair = b.dataset.v; bookCtrl(); renderBook(); save(); }));
+  $$('[data-hc]').forEach(b => b.addEventListener('click', () => { B.hairC = b.dataset.hc; bookCtrl(); renderBook(); save(); }));
+  $$('[data-sk]').forEach(b => b.addEventListener('click', () => { B.skin = b.dataset.sk; bookCtrl(); renderBook(); save(); }));
+}
+function renderBook(){
+  const pages = bookPages(), B = M.book;
+  B.page = Math.max(0, Math.min(pages.length - 1, B.page || 0));
+  const stage = $('#bookStage'); stage.innerHTML = pageHTML(pages[B.page]); swapIn(stage);
+  $('#bkDots').innerHTML = pages.map((_, k) => `<button type="button" class="${k === B.page ? 'on' : ''}" data-p="${k}" aria-label="עמוד ${k+1}"></button>`).join('');
+  $$('#bkDots button').forEach(b => b.addEventListener('click', () => { B.page = +b.dataset.p; renderBook(); }));
+  $('#bkPrev').disabled = B.page === 0; $('#bkNext').disabled = B.page === pages.length - 1;
+}
+$('#bkPrev').addEventListener('click', () => { M.book.page--; renderBook(); save(); });
+$('#bkNext').addEventListener('click', () => { M.book.page++; renderBook(); save(); });
+
 function setTab(v){
   M.tab = v; $$('#outTabs button').forEach(b => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-selected', b.dataset.v === v); });
-  $('#outMap').hidden = v !== 'map'; $('#outScript').hidden = v !== 'script'; $('#outKid').hidden = v !== 'kid';
+  $('#outMap').hidden = v !== 'map'; $('#outScript').hidden = v !== 'script'; $('#outKid').hidden = v !== 'kid'; $('#outBook').hidden = v !== 'book';
+  $('#bPrintTxt').textContent = v === 'book' ? 'הדפסת הספר' : 'הדפסה / שמירה כ־PDF';
+  if (v === 'book') { bookCtrl(); renderBook(); }
   save();
 }
 $$('#outTabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.v)));
 function update(){
   $('#outMap').innerHTML = mapHTML(); $('#outScript').innerHTML = scriptHTML(); $('#outKid').innerHTML = kidHTML();
+  if (M.tab === 'book') renderBook();
   st.counts = KEYS.map(k => picked(k).length);
-  $$('#wizSteps button').forEach((b, k) => b.classList.toggle('done', k > 0 && picked(KEYS[k-1]).length > 0));
-  renderAnswers(); save();
+  $$('#wizSteps button').forEach((b, k) => b.classList.toggle('done', stepDone(k)));
+  renderAnswers(); if ($('#agreeText')) $('#agreeText').textContent = agreementText(); save();
 }
-[1,2,3,4].forEach(buildPane);
-goStep(M.step || 0); setTab(M.tab || 'map'); update();
+buildDev(); [2,3,4,5].forEach(buildPane);
 
 const toast = msg => { const t = $('#toast'); t.textContent = msg; clearTimeout(toast._t); toast._t = setTimeout(() => t.textContent = '', 3200); };
 $('#bCopy').addEventListener('click', () => {
@@ -1416,88 +1379,104 @@ $('#bCopy').addEventListener('click', () => {
 });
 $('#bReset').addEventListener('click', () => {
   if (!confirm('לנקות את כל מה שסימנתם במפה?')) return;
-  const keep = { g: M.g, age: M.age, sp: M.sp };
+  const keep = { g: M.g, age: M.age, sp: M.sp, book: M.book };
   Object.assign(M, JSON.parse(JSON.stringify(DEF)), keep);
-  $('#mName').value = ''; $('#mPast').checked = false;
-  [1,2,3,4].forEach(buildPane); goStep(0); update(); toast('המפה נוקתה');
+  $('#mName').value = ''; $('#mPast').checked = false; $('#mStory').checked = true; $('#mDiag').value = '';
+  buildDev(); [2,3,4,5].forEach(buildPane); goStep(0); update(); toast('המפה נוקתה');
 });
 
 /* =========================================================
-   04 SETTING · STATIONS · WORDS
+   4 SETTING · STATIONS · WORDS
    ========================================================= */
 const TILES = [
   ['מקום מוכר ושקט', 'בבית, לא בנסיעה ולא ליד אחים.'],
   ['זמן בלי לחץ', 'לא לפני שינה, מבחן או אירוע. עם זמן פנוי אחרי.'],
   ['כולם מווסתים', 'הילד רגוע, שבע ולא עייף. וגם אתם.'],
-  ['מי בחדר', 'הורה אחד או שניים. מי שהילד הכי סומך עליו.'],
-  ['משהו מוחשי', 'המפה שהכנתם, ציור, ספר, או משהו להחזיק בידיים.'],
-  ['מה אחרי', 'פעילות אהובה שמחכה בסוף השיחה.']
+  ['מי בחדר', 'אם אפשר, שני ההורים יחד. מי שהילד הכי סומך עליו.'],
+  ['משהו מוחשי', 'המפה, הספר המאויר, ציור, או משהו להחזיק בידיים.'],
+  ['מרחב לעיבוד אחרי', 'בלי תוכנית מוכנה. זמן לעצמו, ואתם זמינים כשירצה.']
 ];
-const tilesOn = store.get('adg-tiles', []);
+const tilesOn = store.get('adg-tiles3', []);
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>';
 $('#tiles').innerHTML = TILES.map((t, k) => `<button type="button" class="tile ${tilesOn.includes(k) ? 'on' : ''}" data-k="${k}" aria-pressed="${tilesOn.includes(k)}"><span class="bx">${CHECK}</span><span><strong>${t[0]}</strong><span>${t[1]}</span></span></button>`).join('');
 const syncTiles = () => { const n = $$('.tile.on').length; $('#tileCount').textContent = n === 6 ? 'המרחב מוכן' : `${n} מתוך 6`; $('#tileBar').style.width = (n/6*100) + '%'; };
-$$('.tile').forEach(b => b.addEventListener('click', () => { const on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on); store.set('adg-tiles', $$('.tile.on').map(x => +x.dataset.k)); syncTiles(); }));
+$$('.tile').forEach(b => b.addEventListener('click', () => { const on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on); store.set('adg-tiles3', $$('.tile.on').map(x => +x.dataset.k)); syncTiles(); }));
 syncTiles();
 
 const STATIONS = [
-  ['מה שכבר מוכר', 'מתחילים מחוויה שהילד כבר מכיר, בלי שיפוט.', '״שמת לב שבמקומות רועשים אתה מתעייף מהר?״'],
-  ['נותנים שם', 'אומרים את המילה ״אוטיזם״ בבירור, בטון רגיל.', '״לדרך שבה המוח שלך עובד קוראים אוטיזם.״'],
+  ['הסיפור שלו', 'מה ראיתם כשהיה קטן, ולמה הלכתם לאבחון.', '״כשהיית קטן שמנו לב שחלק מהדברים מתפתחים אצלך בדרך משלך, אז הלכנו לאבחון. זוכר? באבחון עלה שאתה אוטיסט.״'],
+  ['מה זה אוטיזם', 'שונות נוירולוגית: איך זה במוח, ואיך זה בחיים שלו.', '״אוטיזם הוא שונות נוירולוגית. המוח שלך קולט קולות, מילים ואנשים בדרך קצת אחרת. בגלל זה הרעש בהפסקה מרגיש לך כל כך חזק.״'],
   ['כוחות, קשיים, מה עוזר', 'שלושתם יחד, עם דוגמאות מהחיים שלו.', '״בגלל זה אתה זוכר כל פרט, ובגלל זה הרעש מציף. ואוזניות עוזרות.״'],
-  ['דלת פתוחה', 'מסיימים בהזמנה, לא בסיכום.', '״אפשר לשאול כל דבר, גם בעוד חודש.״']
+  ['המקום שלו', 'הילד מחליט: לשאול, לשתף, או ללכת ולחזור מתי שירצה.', '״אפשר לשאול עכשיו, לספר מה אתה מרגיש, או ללכת לנוח. נמשיך לדבר מתי שתרצה.״']
 ];
-$('#stations').innerHTML = STATIONS.map((s, k) => `<button type="button" data-k="${k}"><b>0${k+1}</b>${s[0]}</button>`).join('');
+$('#stations').innerHTML = STATIONS.map((s, k) => `<button type="button" data-k="${k}"><b>${k+1}</b>${s[0]}</button>`).join('');
 function setStation(k){
   st.station = k; buildLabels();
   $$('#stations button').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
-  const c = $('#stationCard'); c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
-  c.innerHTML = `<p class="t">${STATIONS[k][0]}</p><p>${STATIONS[k][1]}</p><p class="quote" style="font-size:1.45rem;margin-top:8px">${STATIONS[k][2]}</p>`;
+  const c = $('#stationCard'); swapIn(c);
+  c.innerHTML = `<p class="t">${STATIONS[k][0]}</p><p>${STATIONS[k][1]}</p><p class="quote" style="font-size:1.35rem;margin-top:8px">${STATIONS[k][2]}</p>`;
 }
 $$('#stations button').forEach(b => b.addEventListener('click', () => setStation(+b.dataset.k)));
 setStation(0);
 
 const WORDS = [
-  ['קצר, מוחשי, דרך הגוף', '״לכל ילד יש מוח שעובד קצת אחרת. המוח שלך רואה המון פרטים, ולפעמים רעש חזק מעייף אותו. לדרך שבה המוח שלך עובד קוראים אוטיזם.״', 'מסיימים בפעילות מוכרת ואהובה.'],
-  ['כוחות וקשיים באותה נשימה', '״המוח שלך עובד בדרך שנקראת אוטיזם. זה מסביר את הזיכרון המדהים שלך, וגם למה שינויים פתאומיים לוקחים ממך יותר אנרגיה.״', 'מדגישים שההתאמות נועדו לעזור לו, לא לשנות את מי שהוא.'],
-  ['כנות, אוטונומיה ובחירה', '״אולי שמת לב שאירועים חברתיים מרוקנים לך את הסוללה, כי אתה מתאמץ להתנהג ׳כמו כולם׳. זו לא בעיה באופי. זו שונות נוירולוגית. ואתה תחליט מי יודע.״', 'כדאי להכיר יחד אוטיסטים בוגרים שמספרים על עצמם.']
+  ['קצר, מוחשי, דרך הגוף', '״לכל ילד יש גוף ומוח שעובדים בדרך שלהם. אצלך, הגוף מרגיש רעש חזק מאוד, והמוח רואה המון פרטים. לזה קוראים אוטיזם.״', 'אחרי השיחה, משאירים לו זמן ומרחב. הספר המאויר עוזר לחזור לזה שוב ושוב.'],
+  ['כוחות וקשיים באותה נשימה', '״אוטיזם הוא שונות נוירולוגית: המוח שלך מעבד מידע בדרך שונה. זה מסביר את הזיכרון המדהים שלך, וגם למה שינויים פתאומיים לוקחים ממך יותר אנרגיה.״', 'מדגישים שההתאמות נועדו לעזור לו, לא לשנות את מי שהוא.'],
+  ['כנות, אוטונומיה ובחירה', '״אולי שמת לב שאירועים חברתיים מרוקנים לך את הסוללה. זה קשור לאוטיזם, לשונות נוירולוגית, לא לאופי שלך. ואתה תחליט מי יודע.״', 'מותר ורצוי שילמד על אוטיזם ממקורות שונים, וגם מאוטיסטים בוגרים שמספרים על עצמם.']
 ];
 function setWords(k){
   st.age = k; buildLabels();
   $$('#wordTabs button').forEach(b => b.classList.toggle('on', +b.dataset.v === k));
-  const c = $('#wordCard'); c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
-  c.innerHTML = `<p class="t">${WORDS[k][0]}</p><p class="quote" style="font-size:1.4rem">${WORDS[k][1]}</p><p class="note" style="margin-top:18px">${WORDS[k][2]}</p>`;
+  const c = $('#wordCard'); swapIn(c);
+  c.innerHTML = `<p class="t">${WORDS[k][0]}</p><p class="quote" style="font-size:1.3rem">${WORDS[k][1]}</p><p class="note" style="margin-top:16px">${WORDS[k][2]}</p>`;
 }
 $$('#wordTabs button').forEach(b => b.addEventListener('click', () => setWords(+b.dataset.v)));
-// render content of the words card (without forcing world state yet)
-(() => { const c = $('#wordCard'); c.innerHTML = `<p class="t">${WORDS[0][0]}</p><p class="quote" style="font-size:1.4rem">${WORDS[0][1]}</p><p class="note" style="margin-top:18px">${WORDS[0][2]}</p>`; })();
+$('#wordCard').innerHTML = `<p class="t">${WORDS[0][0]}</p><p class="quote" style="font-size:1.3rem">${WORDS[0][1]}</p><p class="note" style="margin-top:16px">${WORDS[0][2]}</p>`;
 
 /* =========================================================
-   05 REACTIONS
+   5 REACTIONS · CONNECTIONS
    ========================================================= */
 const REACT = [
-  ['שתיקה או חזרה למשחק', 'מעבר למשחק הוא דרך לעבד ולהירגע. זו לא אדישות. השאלות מגיעות לפעמים אחרי ימים.', '״אפשר לחזור לשחק. כשתרצה לשאול, אני כאן.״', 'לבדוק אם ״הבין״, או להחזיר אותו לשיחה.'],
+  ['שתיקה או יציאה מהחדר', 'יציאה, משחק או שתיקה הם דרך לעבד ולהירגע. זו לא אדישות. השאלות מגיעות לפעמים אחרי ימים.', '״אפשר ללכת. כשתרצה לשאול או לספר, אני כאן.״', 'לבדוק אם ״הבין״, או להחזיר אותו לשיחה.'],
   ['כעס, או ״אני לא אוטיסט!״', 'לפעמים המילה נשמעה קודם כעלבון בבית הספר. ההתנגדות היא הגנה.', '״אני שומע שזה מכעיס. נעצור עכשיו. אוטיזם הוא לא עלבון, ונדבר על זה כשתרצה.״', 'להתווכח או לשכנע בזמן סערה.'],
   ['בכי או הצפה, לפעמים רק בערב', 'העיבוד ממשיך אחרי השיחה. העומס מגיע כשהסוללה נגמרת.', 'נוכחות שקטה, ומעט מילים: ״אני איתך. זה הרבה.״', 'להסיק ש״לא היה צריך לספר״.'],
   ['הקלה', 'שכיח אצל ילדים שהרגישו שונים והאשימו את עצמם. השם מוריד משא.', '״איזה יופי שזה עושה לך סדר.״', 'להציף בהסברים מתוך התלהבות.'],
   ['שאלות ישירות ומפתיעות', '״זה מדבק?״ ״זה יעבור?״ ״גם לאח שלי יש?״ זו סקרנות, דרך להבין.', 'תשובה קצרה וכנה למה שנשאל: ״זה לא מחלה, וזה לא עובר. זה חלק ממך.״', 'להוסיף מידע שלא ביקש, או לחשוש לומר ״לא יודע, נבדוק יחד״.'],
+  ['״אני לא יכול, כי אני אוטיסט״', 'הילד מנסה להשתמש במילה החדשה כדי להבין מה אפשרי לו.', '״האוטיזם מסביר למה זה קשה. בוא נחפש מה יעזור לך.״', 'לבטל את הקושי, או להסכים שזה סוף פסוק.'],
   ['פחד ממה שיגידו', 'הצורך להשתייך חזק, במיוחד בגיל ההתבגרות.', '״זה שלך. אתה מחליט למי לספר ומתי.״', 'לבטל את הפחד, או לספר לאחרים בלי לתאם איתו.']
 ];
-$('#reactChips').innerHTML = REACT.map((r, k) => `<button type="button" class="chip fg" data-k="${k}">${r[0]}</button>`).join('');
+$('#reactChips').innerHTML = REACT.map((r, k) => `<button type="button" class="chip" data-k="${k}">${r[0]}</button>`).join('');
 function setReact(k){
-  st.react = k;
+  st.react = Math.min(k, 5);
   $$('#reactChips .chip').forEach(b => { const on = +b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const r = REACT[k], c = $('#reactCard'); c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
+  const r = REACT[k], c = $('#reactCard'); swapIn(c);
   c.innerHTML = `<p class="t">${r[0]}</p><div class="r3"><div class="blk"><h4>מה קורה בפנים</h4><p>${r[1]}</p></div><div class="blk say"><h4>מה אפשר לומר</h4><p>${r[2]}</p></div><div class="blk"><h4>ממה כדאי להימנע</h4><p>${r[3]}</p></div></div>`;
 }
 $$('#reactChips .chip').forEach(b => b.addEventListener('click', () => setReact(+b.dataset.k)));
 setReact(0);
 
+const CONN = [
+  ['מה קרה', 'יום אחד בבית הספר: רעש חזק בהפסקה, מבחן שלא ציפה לו, והמורה הקבועה לא הגיעה. כל אחד מהם לבד אפשר לשאת. יחד, זה עומס.'],
+  ['המלטדאון', 'הוא התפרץ, בכה, או קפא. זה לא ״התנהגות רעה״. זו הצפה של מערכת העצבים, כשכבר אין מקום לעוד.'],
+  ['אחרי, כשרגוע', 'קודם מתקפים, בלי הרצאה: ״זה היה יום ממש קשה. הייתה הרבה רעש, מבחן, והמורה שלך לא הייתה. אין פלא שהגוף שלך הוצף.״'],
+  ['החיבור', 'עכשיו מחברים לאוטיזם ומתכננים יחד: ״ככה האוטיזם שלך עובד: כשמצטברים הרבה דברים, המוח מוצף. בפעם הבאה, מה יעזור? אולי אוזניות בהפסקה, או לדעת מראש על מבחן?״ כך הוא לומד על עצמו, צעד אחרי צעד.']
+];
+$('#cSteps').innerHTML = CONN.map((c, k) => `<button type="button" data-k="${k}"><b>${k+1}</b>${c[0]}</button>`).join('');
+function setConn(k){
+  st.conn = k; buildLabels();
+  $$('#cSteps button').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
+  const c = $('#cCard'); swapIn(c);
+  c.innerHTML = `<p class="t">${CONN[k][0]}</p><p>${CONN[k][1]}</p>${k === 3 ? '<p class="note">כל חיבור כזה הוא עוד עמוד בסיפור שהילד כותב על עצמו.</p>' : ''}`;
+}
+$$('#cSteps button').forEach(b => b.addEventListener('click', () => setConn(+b.dataset.k)));
+setConn(0);
+
 /* =========================================================
-   06 CIRCLES · COMPASS · ANSWERS
+   6 CIRCLES · COMPASS · ANSWERS
    ========================================================= */
 const RINGS = [
   { short: 'משפחה', t: 'המשפחה: אחים, סבים, דודים', why: 'שפה אחידה בבית, בלי התלחשויות ובלי מבטים של רחמים.',
-    how: 'לאחים: בפשטות, דרך הוגנות. ״כל אחד מקבל מה שהוא צריך, כמו משקפיים.״ לסבים ולמשפחה: כוחות, ומה עוזר במפגשים. גם האחים צריכים מילים מוכנות לחברים, ומקום לרגשות שלהם.',
+    how: 'לאחים: בפשטות, דרך הוגנות. ״כל אחד מקבל מה שהוא צריך, כמו משקפיים.״ גם האחים צריכים מילים מוכנות לחברים, ומקום לרגשות שלהם. לסבים ולמשפחה: כוחות, ומה עוזר במפגשים.',
     ex: '״לפעמים הוא צריך פינה שקטה באמצע ארוחת שישי. ככה הוא יכול להישאר איתנו.״', rule: 'לא מדברים על הילד לידו, כאילו הוא לא שם.' },
   { short: 'בית הספר', t: 'הגן או בית הספר', why: 'הבנה, התאמות בלמידה ובחושים, ותיווך חברתי.',
     how: 'שתפו את המחנכת והיועצת במפה, לא רק בדו״ח. סכמו מי בצוות יודע, ומה לא עובר לכיתה או להורים אחרים.',
@@ -1509,11 +1488,11 @@ const RINGS = [
     how: 'המסמכים כתובים בשפת קשיים כדי להוכיח זכאות. זו שפה של בירוקרטיה, לא תיאור של מי שהילד. שמרו אותם במקום פרטי. לקראת צו ראשון עולה גם שאלת המידע הרפואי: כדאי שהמתבגר יידע מראש ויחליט יחד איתכם.',
     ex: 'למתבגר: ״המסמך כתוב רק על הקשיים, כי ככה מקבלים עזרה. הוא לא כל הסיפור שלך.״', rule: 'מוסרים רק את מה שנדרש, למי שצריך אותו.' }
 ];
-$('#ringBtns').innerHTML = RINGS.map((r, k) => `<button type="button" class="chip fg" data-k="${k}">${r.short}</button>`).join('');
+$('#ringBtns').innerHTML = RINGS.map((r, k) => `<button type="button" class="chip" data-k="${k}">${r.short}</button>`).join('');
 function setRing(k){
   st.ring = k; buildLabels();
   $$('#ringBtns .chip').forEach(b => { const on = +b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const r = RINGS[k], c = $('#ringCard'); c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
+  const r = RINGS[k], c = $('#ringCard'); swapIn(c);
   c.innerHTML = `<p class="t">${r.t}</p><div class="cgrid"><div class="blk"><h4>למה לספר</h4><p>${r.why}</p></div><div class="blk"><h4>כלל זהב</h4><p>${r.rule}</p></div><div class="blk full"><h4>איך</h4><p>${r.how}</p></div><div class="blk full ex"><h4>משפט לדוגמה</h4><p>${r.ex}</p></div></div>`;
 }
 $$('#ringBtns .chip').forEach(b => b.addEventListener('click', () => setRing(+b.dataset.k)));
@@ -1528,76 +1507,47 @@ const COMP_ROWS = [
 const COMP_OPTS = [['open','פתוח'],['need','רק מה שצריך'],['child','הילד יחליט'],['priv','פרטי כרגע']];
 const COMP_VAL = { open: 1, need: .6, child: .38, priv: .1 };
 const COMP = Object.assign({ fam: 'open', sch: 'need', frd: 'child', com: 'priv' }, store.get('adg-comp', {}));
-const COMP_TXT = {
-  open: t => `${t} יודעים`,
-  need: t => `${t} מקבלים רק את מה שצריך כדי לעזור`,
-  child: t => `מול ${t} הילד יחליט אם ומה לספר`,
-  priv: t => `מול ${t} זה נשאר פרטי, לעת עתה`
-};
-$('#compassRows').innerHTML = COMP_ROWS.map(r => `<div class="crow"><strong>${r.t}</strong><div class="seg" data-row="${r.id}">${COMP_OPTS.map(o2 => `<button type="button" data-v="${o2[0]}">${o2[1]}</button>`).join('')}</div></div>`).join('');
+const COMP_TXT = { open: t => `${t} יודעים`, need: t => `${t} מקבלים רק את מה שצריך כדי לעזור`, child: t => `מול ${t} הילד יחליט אם ומה לספר`, priv: t => `מול ${t} זה נשאר פרטי, לעת עתה` };
+$('#compassRows').innerHTML = COMP_ROWS.map(r => `<div class="crow"><strong>${r.t}</strong><div class="seg" data-row="${r.id}">${COMP_OPTS.map(x => `<button type="button" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>`).join('');
+function agreementText(){
+  const parts = COMP_ROWS.map(r => COMP_TXT[COMP[r.id]](r.t));
+  const who = { young: 'אנחנו מחליטים ומסבירים לך מה החלטנו', elem: 'מחליטים יחד, ושואלים מה נוח לך', teen: 'את ההחלטות האלה מקבלים יחד, והמילה האחרונה היא שלך' }[M.age];
+  return `״בבית מדברים על זה בפתיחות. מחוץ לבית: ${parts.join('; ')}. ${who}. אפשר לשנות את זה בכל זמן.״`;
+}
 function syncComp(){
   COMP_ROWS.forEach(r => $$(`[data-row="${r.id}"] button`).forEach(b => { const on = b.dataset.v === COMP[r.id]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
   st.compass = COMP_ROWS.map(r => COMP_VAL[COMP[r.id]]);
   $('#agreeText').textContent = agreementText();
   store.set('adg-comp', COMP); buildLabels();
 }
-function agreementText(){
-  const parts = COMP_ROWS.map(r => COMP_TXT[COMP[r.id]](r.t));
-  const who = { young: 'אנחנו מחליטים ומסבירים לך מה החלטנו', elem: 'מחליטים יחד, ושואלים מה נוח לך', teen: 'את ההחלטות האלה מקבלים יחד, והמילה האחרונה היא שלך' }[M.age];
-  return `״בבית מדברים על זה בפתיחות. מחוץ לבית: ${parts.join('; ')}. ${who}. אפשר לשנות את זה בכל זמן.״`;
-}
 $$('#compassRows .seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { COMP[sg.dataset.row] = b.dataset.v; syncComp(); })));
-function syncWho(){ $$('#whoBar button').forEach(b => b.classList.toggle('on', b.dataset.v === M.age)); if ($('#agreeText')) $('#agreeText').textContent = agreementText(); }
+function syncWho(){ $$('#whoBar button').forEach(b => b.classList.toggle('on', b.dataset.v === M.age)); $('#agreeText').textContent = agreementText(); }
 $$('#whoBar button').forEach(b => b.addEventListener('click', () => { M.age = b.dataset.v; $$('#mAge button').forEach(x => x.classList.toggle('on', x.dataset.v === M.age)); syncWho(); update(); }));
-syncComp(); syncWho();
 
 function renderAnswers(){
-  const ask = '״למה ' + G('אתה','את') + ' עם אוזניות?״';
-  if ($('#askLine')) $('#askLine').textContent = ask;
+  $('#askLine').textContent = '״למה ' + G('אתה','את') + ' עם אוזניות?״';
   const aut = G('אוטיסט','אוטיסטית'), put = G('שם','שמה');
   const A3 = [
     ['פתוחה', 3, `״אני ${aut}. רעש חזק מרגיש לי ממש חזק, והאוזניות עוזרות.״`, 'מתאימה כשהילד מרגיש בטוח ורוצה שיבינו.'],
     ['חלקית', 2, `״רעש חזק מפריע לי, אז אני ${put} אוזניות.״`, 'מסבירה את ההתנהגות בלי כותרת.'],
     ['פרטית', 1, '״ככה נוח לי.״', 'גבול מכובד. הילד לא חייב הסבר לאף אחד.']
   ];
-  if ($('#answerCards')) $('#answerCards').innerHTML = A3.map(a => `<div class="card answer"><div class="lv">${[1,2,3].map(n => `<i class="${n <= a[1] ? 'f' : ''}"></i>`).join('')}</div><h3>${a[0]}</h3><p class="quote">${a[2]}</p><p>${a[3]}</p></div>`).join('');
+  $('#answerCards').innerHTML = A3.map(a => `<div class="card answer"><div class="lv">${[1,2,3].map(n => `<i class="${n <= a[1] ? 'f' : ''}"></i>`).join('')}</div><h3>${a[0]}</h3><p class="quote">${a[2]}</p><p>${a[3]}</p></div>`).join('');
 }
-renderAnswers();
+syncComp(); syncWho();
+goStep(M.step || 0); setTab(M.tab || 'map'); update();
 
-/* =========================================================
-   SCENE-SPECIFIC WORLD STATE (on entering)
-   ========================================================= */
-const enterHooks = {
+Object.assign(enterHooks, {
   secret: () => { st.open = +($('[data-secret].on')?.dataset.secret || 0); },
   reasons: () => { st.open = 1; },
   ages: () => { st.age = -1; $$('#ageRows .row').forEach(x => x.classList.remove('on')); },
   words: () => { st.age = +($('#wordTabs button.on')?.dataset.v || 0); },
-  studio: () => { st.counts = KEYS.map(k => picked(k).length); }
-};
-applyScene = (orig => sec => { if (sec !== activeScene && enterHooks[sec.id]) enterHooks[sec.id](); orig(sec); })(applyScene);
+  studio: () => { st.counts = KEYS.map(k => picked(k).length); },
+  connect: () => { st.conn = +($('#cSteps button.on')?.dataset.k || 0); }
+});
 
 /* =========================================================
-   PRINT — a clean A4 document
-   ========================================================= */
-function buildPrint(){
-  const nm = M.name ? esc(M.name) : '';
-  const top = `<div class="pd-top"><span>לספר לילד על האוטיזם · מדריך להורים</span><span>הודיה זיו ברגר, פסיכולוגית חינוכית מומחית</span></div>`;
-  const foot = `<div class="pd-foot">נבנה במדריך ״לספר לילד על האוטיזם״ · הודיה זיו ברגר, פסיכולוגית חינוכית מומחית, רכזת תחום אוטיזם, שפ״ח עמק יזרעאל · המסמך נוצר במכשיר שלכם ולא נשמר בשום מקום אחר.</div>`;
-  $('#printDoc').innerHTML =
-    `<div class="pd-page">${top}${mapHTML()}${foot}</div>` +
-    `<div class="pd-page">${top}<h1 class="pd-h">טיוטת השיחה</h1><p class="pd-sub">גיל ${AGE_LBL[M.age]} · מומלץ ⁦5–15⁩ דקות, במקום שקט, עם דלת פתוחה להמשך.</p>${scriptHTML()}${foot}</div>` +
-    `<div class="pd-page">${top}<h1 class="pd-h">הכרטיס של ${nm || G('הילד','הילדה')}</h1><p class="pd-sub">אפשר לתת לילד, לתלות בחדר, או למלא ולצייר עליו יחד.</p>${kidHTML()}${foot}</div>` +
-    `<div class="pd-page">${top}<h1 class="pd-h">ההסכם שלנו על שיתוף</h1><p class="pd-sub">מי יודע, ומה מספרים. אפשר לשנות בכל זמן.</p>
-      <div class="pd-list">${COMP_ROWS.map(r => `<div><b>${r.t}</b><span><span class="pd-pill">${COMP_OPTS.find(x => x[0] === COMP[r.id])[1]}</span></span></div>`).join('')}</div>
-      <div class="pd-agree">${esc(agreementText())}</div><div class="pd-sign"><span>חתימות ההורים</span><span>חתימת הילד</span><span>תאריך</span></div>${foot}</div>`;
-}
-addEventListener('beforeprint', buildPrint);
-const doPrint = () => { buildPrint(); window.print(); };
-$('#bPrint').addEventListener('click', doPrint);
-$('#bPrint2').addEventListener('click', doPrint);
-
-/* =========================================================
-   TALKBACK — anonymous, approved by Hodaya before showing
+   TALKBACK
    ========================================================= */
 (() => {
   const API = 'https://zyoqjswejggmyipkfusd.supabase.co/rest/v1/comments';
@@ -1610,8 +1560,7 @@ $('#bPrint2').addEventListener('click', doPrint);
     try {
       const r = await fetch(`${API}?select=name,body,created_at&approved=eq.true&order=created_at.desc&limit=${PER + 1}&offset=${page * PER}`, { headers: H });
       if (!r.ok) throw 0;
-      const rows = await r.json();
-      const show = rows.slice(0, PER);
+      const rows = await r.json(), show = rows.slice(0, PER);
       if (!more) list.innerHTML = '';
       list.querySelector('.tmore')?.remove();
       if (!show.length && !more) { list.innerHTML = '<p class="tempty">עוד אין תגובות מאושרות. אפשר להיות הראשונים.</p>'; return; }
@@ -1623,17 +1572,16 @@ $('#bPrint2').addEventListener('click', doPrint);
   body.addEventListener('input', () => { $('#tCount').textContent = `${body.value.length} / 1500`; });
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if ($('#tWeb').value) return; // bot trap
+    if ($('#tWeb').value) return;
     const text = body.value.trim(), name = $('#tName').value.trim();
     if (text.length < 2) { msg.textContent = 'כתבו תגובה קצרה לפני השליחה.'; body.focus(); return; }
-    const last = +store.get('adg-talk-last', 0);
-    if (Date.now() - last < 60000) { msg.textContent = 'אפשר לשלוח תגובה נוספת בעוד דקה.'; return; }
+    const lastT = +store.get('adg-talk-last', 0);
+    if (Date.now() - lastT < 60000) { msg.textContent = 'אפשר לשלוח תגובה נוספת בעוד דקה.'; return; }
     $('#tSend').disabled = true; msg.textContent = 'שולחים…';
     try {
       const r = await fetch(API, { method: 'POST', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ name: name || null, body: text }) });
       if (!r.ok) throw 0;
-      store.set('adg-talk-last', Date.now());
-      form.reset(); $('#tCount').textContent = '0 / 1500';
+      store.set('adg-talk-last', Date.now()); form.reset(); $('#tCount').textContent = '0 / 1500';
       msg.textContent = 'תודה! התגובה התקבלה ותופיע אחרי אישור.';
     } catch(err) { msg.textContent = 'השליחה לא הצליחה. נסו שוב בעוד רגע.'; }
     $('#tSend').disabled = false;
@@ -1642,10 +1590,33 @@ $('#bPrint2').addEventListener('click', doPrint);
 })();
 
 /* =========================================================
-   GO
+   PRINT
    ========================================================= */
+function buildPrint(mode){
+  const nm = M.name ? esc(M.name) : '';
+  $('#pageSize').textContent = mode === 'book' ? '@media print{@page{size:A4 landscape}}' : '@media print{@page{size:A4 portrait}}';
+  if (mode === 'book') { $('#printDoc').innerHTML = bookPages().map(p => `<div class="pd-page bk-print">${pageHTML(p)}</div>`).join(''); return; }
+  const top = `<div class="pd-top"><span>לספר לילד על האוטיזם · מדריך להורים</span><span>הודיה זיו ברגר, פסיכולוגית חינוכית מומחית</span></div>`;
+  const foot = `<div class="pd-foot">נבנה במדריך ״לספר לילד על האוטיזם״ · הודיה זיו ברגר, פסיכולוגית חינוכית מומחית, רכזת תחום אוטיזם, שפ״ח עמק יזרעאל · המסמך נוצר במכשיר שלכם ולא נשמר בשום מקום אחר.</div>`;
+  $('#printDoc').innerHTML =
+    `<div class="pd-page">${top}${mapHTML()}${foot}</div>` +
+    `<div class="pd-page">${top}<h1 class="pd-h">טיוטת השיחה</h1><p class="pd-sub">גיל ${AGE_LBL[M.age]} · מומלץ 5–15 דקות, במקום שקט, עם מקום לילד בסוף.</p>${scriptHTML()}${foot}</div>` +
+    `<div class="pd-page">${top}<h1 class="pd-h">הכרטיס של ${nm || G('הילד','הילדה')}</h1><p class="pd-sub">אפשר לתת לילד, לתלות בחדר, או למלא ולצייר עליו יחד.</p>${kidHTML()}${foot}</div>` +
+    `<div class="pd-page">${top}<h1 class="pd-h">ההסכם שלנו על שיתוף</h1><p class="pd-sub">מי יודע, ומה מספרים. אפשר לשנות בכל זמן.</p>
+      <div class="pd-list">${COMP_ROWS.map(r => `<div><b>${r.t}</b><span><span class="pd-pill">${COMP_OPTS.find(x => x[0] === COMP[r.id])[1]}</span></span></div>`).join('')}</div>
+      <div class="pd-agree">${esc(agreementText())}</div><div class="pd-sign"><span>חתימות ההורים</span><span>חתימת הילד</span><span>תאריך</span></div>${foot}</div>`;
+}
+let printMode = 'all';
+addEventListener('beforeprint', () => buildPrint(printMode));
+addEventListener('afterprint', () => { printMode = 'all'; });
+const doPrint = mode => { printMode = mode; buildPrint(mode); window.print(); };
+$('#bPrint').addEventListener('click', () => doPrint(M.tab === 'book' ? 'book' : 'all'));
+$('#bPrint2').addEventListener('click', () => doPrint('all'));
+
+/* GO */
+artsReady = true; renderArts();
 let started = false;
-const start = () => { if (started) return; started = true; onScroll(); requestAnimationFrame(frame); };
+const start = () => { if (started) return; started = true; onScroll(); };
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
 setTimeout(start, 1500);
 })();
